@@ -1,0 +1,28 @@
+{
+  "name": "pharmacy",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "kiosk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-kiosk.ps1",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "^10.7.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
+    "gsap": "^3.15.1",
+    "html2pdf.js": "^0.14.0",
+    "jsbarcode": "^3.12.3",
+    "nuxt": "^4.6.4",
+    "qr-code-styling": "^1.9.2",
+    "selfsigned": "^5.5.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.45",
+    "vue-router": "^5.4.0"
+  }
+}

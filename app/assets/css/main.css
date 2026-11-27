@@ -1,0 +1,200 @@
+@import 'tailwindcss';
+
+/* Theme switch is driven by <html data-theme="...">, not prefers-color-scheme. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Raw tokens follow DESIGN.md (Heptabase "sunlit research desk"), with a matching dark desk. */
+:root,
+[data-theme='light'] {
+  --bg: #fdfcfb;
+  --card: #f9f6f4;
+  --surface: #f7f7f7;
+  --paper: #f0f0ea;
+  --board: #eeeded;
+  --linen: #e4ded3;
+  --line: rgba(0, 0, 0, 0.08);
+  --tool-line: rgba(0, 0, 0, 0.13);
+  --ink: #2e2e2e;
+  --ink-2: #454545;
+  --muted: #6a6972;
+  --faint: #a8a8a8;
+  --accent: #207dff;
+  --btn: #2e2e2e;
+  --btn-fg: #fdfcfb;
+  --danger: #c8443a;
+  --success: #2c8f5a;
+  --warning: #b8740f;
+  --overlay: rgba(46, 46, 46, 0.32);
+  --elev-float: 0 0 4px rgba(0, 0, 0, 0.03), 0 4px 8px rgba(0, 0, 0, 0.04), 0 16px 26px rgba(0, 0, 0, 0.05);
+  --elev-overlay: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 14px 32px rgba(0, 0, 0, 0.1), 0 28px 70px rgba(0, 0, 0, 0.14);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #181817;
+  --card: #201f1e;
+  --surface: #1f1f1e;
+  --paper: #25241f;
+  --board: #222221;
+  --linen: #37342e;
+  --line: rgba(255, 255, 255, 0.08);
+  --tool-line: rgba(255, 255, 255, 0.14);
+  --ink: #ecebe7;
+  --ink-2: #cfcdc8;
+  --muted: #9b9aa2;
+  --faint: #6c6c6c;
+  --accent: #5a9dff;
+  --btn: #ecebe7;
+  --btn-fg: #181817;
+  --danger: #ef7469;
+  --success: #5cc48b;
+  --warning: #e2a446;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --elev-float: 0 0 4px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.3), 0 16px 26px rgba(0, 0, 0, 0.35);
+  --elev-overlay: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 14px 32px rgba(0, 0, 0, 0.45), 0 28px 70px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/* Expose the tokens as Tailwind utilities: bg-canvas, text-ink, border-line, shadow-float, font-display ... */
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-paper: var(--paper);
+  --color-board: var(--board);
+  --color-linen: var(--linen);
+  --color-line: var(--line);
+  --color-tool: var(--tool-line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-btn: var(--btn);
+  --color-btn-fg: var(--btn-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-overlay: var(--overlay);
+
+  --shadow-float: var(--elev-float);
+  --shadow-overlay: var(--elev-overlay);
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --font-sans: 'Inter', 'Cairo', Arial, sans-serif;
+  --font-arabic: 'Cairo', 'Inter', Arial, sans-serif;
+  --font-display: 'Instrument Sans', 'Cairo', 'DM Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-canvas text-ink font-sans text-sm antialiased;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  [dir='rtl'] body { @apply font-arabic; }
+  a { @apply text-accent hover:underline; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+}
+
+/* Shared primitives. Layout and one-off styling live in utility classes in the templates. */
+@layer components {
+  .display { @apply font-display font-medium; }
+  [dir='rtl'] .display { @apply font-arabic; } /* Cairo for Arabic headings too */
+  h1.display { @apply text-4xl leading-[1.3] tracking-[-0.54px] rtl:tracking-normal; }
+  .card-heading { @apply text-lg font-medium; }
+  .mono { @apply font-mono text-[13px]; direction: ltr; unicode-bidi: isolate; }
+
+  /* Charcoal pill (conversion) button */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-btn px-[22px] py-[7px] font-medium leading-5 text-btn-fg transition hover:no-underline hover:opacity-90 active:scale-[0.98] disabled:opacity-45;
+  }
+  /* Compact outlined tool button */
+  .tool {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-tool bg-transparent py-[7px] ps-3 pe-2.5 leading-5 text-ink transition-colors hover:bg-surface hover:no-underline disabled:opacity-45;
+  }
+  .tool.danger { @apply text-danger; }
+  .tool.on { @apply border-btn bg-btn text-btn-fg; }
+  .icon-btn {
+    @apply inline-grid size-8 place-items-center rounded-md text-muted hover:bg-surface hover:text-ink;
+  }
+  .icon-btn.danger { @apply hover:text-danger; }
+
+  .card { @apply rounded-xl border border-line bg-card p-6; }
+  .card.tight { @apply p-4; }
+  .paper { @apply rounded-lg bg-paper px-[17px] py-4 text-ink-2; }
+  .board { @apply rounded-xl bg-board p-2.5; }
+
+  .badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-linen px-2 py-0.5 text-xs font-semibold text-ink-2;
+  }
+  .badge.blue { @apply border-accent/35 text-accent; }
+  .badge.green { @apply border-success/35 text-success; }
+  .badge.red { @apply border-danger/35 text-danger; }
+  .badge.amber { @apply border-warning/35 text-warning; }
+
+  .field { @apply flex min-w-0 flex-col gap-1.5; }
+  .field > span { @apply text-[13px] font-medium text-ink-2; }
+  .field small { @apply text-xs text-muted; }
+  .input,
+  .select {
+    @apply w-full rounded-md border border-tool bg-canvas px-3 py-2 leading-5 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
+  }
+  textarea.input { @apply min-h-18 resize-y; }
+  .check { @apply inline-flex cursor-pointer items-center gap-2 select-none; }
+  .check input { @apply size-4 accent-accent; }
+
+  .form-grid { @apply grid grid-cols-1 gap-4 sm:grid-cols-2; }
+  .form-grid .full { @apply col-span-full; }
+
+  .error-box { @apply rounded-md bg-danger/10 px-3 py-2.5 text-[13px] text-danger; }
+  .ok-box { @apply rounded-md bg-success/10 px-3 py-2.5 text-[13px] text-success; }
+
+  /* Pill segmented switcher */
+  .segmented { @apply inline-flex gap-0.5 rounded-full border border-line bg-surface p-[3px]; }
+  .segmented button {
+    @apply whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] leading-[13px] font-medium text-muted;
+  }
+  .segmented button.on { @apply bg-canvas text-ink shadow-pill; }
+
+  .table-wrap { @apply overflow-x-auto rounded-xl border border-line bg-card; }
+  .data-table { @apply w-full border-collapse; }
+  .data-table th {
+    @apply whitespace-nowrap border-b border-line bg-surface px-4 py-2.5 text-start text-xs font-medium text-muted;
+  }
+  .data-table td { @apply border-b border-line px-4 py-3 align-middle; }
+  .data-table tr:last-child td { @apply border-b-0; }
+  .data-table tbody tr { @apply transition-colors hover:bg-surface/70; }
+  .data-table.compact td { @apply px-2.5 py-2; }
+  .row-actions { @apply flex justify-end gap-0.5; }
+  .empty-row { @apply px-4 py-12 text-center text-muted; }
+
+  .page { @apply mx-auto flex w-full max-w-[1200px] flex-col gap-6; }
+  .page-head { @apply flex flex-wrap items-end justify-between gap-4; }
+  .page-head p { @apply mt-1 text-muted; }
+  .toolbar { @apply flex flex-wrap items-center gap-2; }
+  .toolbar :is(.input, .select) { @apply w-auto min-w-45; }
+
+  .stat-label { @apply text-[13px] text-muted; }
+  .stat-value { @apply mt-1 text-[26px] font-medium tracking-[-0.4px] tabular-nums; }
+}
+
+@utility flip-rtl {
+  &:where([dir='rtl'] *) { transform: scaleX(-1); }
+}
+@utility flip-ltr {
+  transform: scaleX(-1);
+  &:where([dir='rtl'] *) { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* DashLoader sweep: one-tile period so the left-to-right loop has no jump. */
+@keyframes dash-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
