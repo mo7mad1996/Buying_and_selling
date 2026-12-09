@@ -12,7 +12,6 @@ const q = ref("");
 const supplierFilter = ref("");
 const {
   categoriesOf,
-  labelOf,
   label: categoryLabel,
   sorted: categoryList,
 } = useCategories();
@@ -150,7 +149,6 @@ function remove(p: Product) {
         <thead>
           <tr>
             <th>{{ $t("products.name") }}</th>
-            <th>{{ $t("products.category") }}</th>
             <th>{{ $t("products.code") }}</th>
             <th>{{ $t("products.stock") }}</th>
             <th>{{ $t("products.purchasePrice") }}</th>
@@ -165,19 +163,6 @@ function remove(p: Product) {
               <NuxtLink :to="`/products/${p.id}`"
                 ><strong>{{ p.name }}</strong></NuxtLink
               >
-            </td>
-            <td>
-              <div class="flex flex-wrap gap-1">
-                <button
-                  v-for="id in categoriesOf(p)"
-                  :key="id"
-                  type="button"
-                  class="badge cursor-pointer"
-                  @click="categoryFilter = id"
-                >
-                  {{ labelOf(id) }}
-                </button>
-              </div>
             </td>
             <td>
               <span class="flex items-center gap-2"
@@ -240,7 +225,7 @@ function remove(p: Product) {
             </td>
           </tr>
           <tr v-if="!list.length">
-            <td colspan="8" class="empty-row">{{ $t("common.noData") }}</td>
+            <td colspan="7" class="empty-row">{{ $t("common.noData") }}</td>
           </tr>
         </tbody>
       </table>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import gsap from 'gsap'
+import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from '@ui-sdk/vue/autocomplete'
+import type { AutocompleteValueChangeDetails } from '@ui-sdk/core/autocomplete'
 import { PAYMENT_METHODS, WALK_IN_ID, type LineItem, type PaymentMethod, type Quote, type Sale } from '~/composables/useDb'
 
 definePageMeta({ permission: 'sales_create' })
@@ -22,13 +24,11 @@ let toastTimer: number | undefined
 const searchInput = ref<HTMLInputElement>()
 
 /* ------------------------------------------------ search: nothing shows until the user types */
-const active = ref(0)
 const results = computed(() => {
   const s = query.value.trim().toLowerCase()
   if (!s) return []
   return products.items.value.filter((p) => p.name.toLowerCase().includes(s) || p.code.toLowerCase().includes(s)).slice(0, 8)
 })
-watch(query, () => (active.value = 0))
 
 const inCart = (id: string) => cart.value.find((l) => l.productId === id)?.qty ?? 0
 
@@ -47,23 +47,29 @@ function add(productId: string) {
   })
 }
 
-// Enter: an exact code (scanner) adds straight away; otherwise the highlighted result.
+// Enter with nothing highlighted: an exact code (scanner) adds straight away, anything else is not found.
 function onEnter() {
   const exact = findByCode(query.value)
   if (exact) return add(exact.id)
-  const pick = results.value[active.value]
-  if (pick) return add(pick.id)
   if (query.value.trim()) error.value = t('sales.codeNotFound', { code: query.value.trim() })
+}
+
+// The suggestions' values are product ids: choosing one adds it instead of writing the id into the field.
+// A scanner types the whole code then Enter, so an exact code wins over whatever is highlighted.
+function onSearchChange(value: string, details: AutocompleteValueChangeDetails) {
+  if (details.reason === 'item-press') {
+    details.cancel()
+    add(findByCode(query.value)?.id ?? details.item?.value ?? value)
+    return
+  }
+  if (details.reason === 'list-navigation') return details.cancel()
+  query.value = value
 }
 
 // Phone camera: a scanned code behaves exactly like a code typed by a scanner.
 function onCameraScan(code: string) {
   query.value = code
   onEnter()
-}
-function move(step: number) {
-  if (!results.value.length) return
-  active.value = (active.value + step + results.value.length) % results.value.length
 }
 
 // "/" focuses the search from anywhere on the page, like most command bars.
@@ -115,9 +121,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
 
-const onResultsEnter = (el: Element, done: () => void) =>
-  gsap.fromTo(el, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.25, ease: 'power2.out', onComplete: done })
-const onResultsLeave = (el: Element, done: () => void) => gsap.to(el, { height: 0, opacity: 0, duration: 0.15, onComplete: done })
 
 /* ------------------------------------------------ cart */
 const subtotal = computed(() => cart.value.reduce((s, l) => s + l.qty * l.price, 0))
@@ -243,23 +246,16 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
       <!-- ============ Left: search and invoice lines ============ -->
       <section class="flex min-w-0 flex-col gap-4">
         <!-- Command bar -->
-        <div class="overflow-hidden rounded-2xl border border-line bg-card shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
-          <div class="flex items-center gap-3 px-4">
+        <Autocomplete :value="query" :filter="false" auto-highlight loop :modal="false" @value-change="onSearchChange" @submit="(_v: string, d: { event?: Event }) => { d.event?.preventDefault(); onEnter() }">
+          <div class="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
             <AppIcon name="lucide:search" :size="20" class="shrink-0 text-muted" />
-            <input
-              ref="searchInput"
-              v-model="query"
-              class="min-w-0 flex-1 border-0 bg-transparent py-4 text-[16px] text-ink outline-none placeholder:text-faint"
+            <AutocompleteInput
+              :ref="(c: any) => (searchInput = c?.$el ?? c)"
+              class="h-auto! min-w-0 flex-1 border-0! bg-transparent! px-0! py-4 text-[16px]! text-ink outline-none! placeholder:text-faint"
               :placeholder="$t('sales.searchHint')"
+              :aria-label="$t('sales.searchHint')"
               autocomplete="off"
               autofocus
-              role="combobox"
-              aria-autocomplete="list"
-              :aria-expanded="results.length > 0"
-              aria-controls="sale-results"
-              @keydown.enter.prevent="onEnter"
-              @keydown.down.prevent="move(1)"
-              @keydown.up.prevent="move(-1)"
               @keydown.esc="query = ''"
             />
             <ScanButton @scan="onCameraScan" />
@@ -267,30 +263,21 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
             <button v-else type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="lucide:x" :size="16" /></button>
           </div>
 
-          <Transition :css="false" @enter="onResultsEnter" @leave="onResultsLeave">
-            <div v-if="query.trim()" class="overflow-hidden border-t border-line">
-              <ul v-if="results.length" id="sale-results" role="listbox" class="m-0 list-none p-1.5">
-                <li v-for="(p, i) in results" :key="p.id" role="option" :aria-selected="i === active">
-                  <button
-                    type="button"
-                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors disabled:opacity-45"
-                    :class="i === active ? 'bg-surface' : 'hover:bg-surface'"
-                    @mouseenter="active = i"
-                    @click="add(p.id)"
-                  >
-                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate font-medium text-ink">{{ p.name }}</span>
-                      <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
-                    </span>
-                    <strong class="shrink-0 tabular-nums">{{ money(p.salePrice) }}</strong>
-                  </button>
-                </li>
-              </ul>
-              <p v-else class="m-0 px-4 py-5 text-center text-muted">{{ $t('sales.noResults', { q: query.trim() }) }}</p>
-            </div>
-          </Transition>
-        </div>
+          <AutocompleteContent class="sale-results">
+            <AutocompleteEmpty class="px-4 py-5 text-center text-muted">{{ $t('sales.noResults', { q: query.trim() }) }}</AutocompleteEmpty>
+            <AutocompleteList>
+              <AutocompleteItem v-for="p in results" :key="p.id" :value="p.id" :label="p.name" class="sale-result">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-medium text-ink">{{ p.name }}</span>
+                  <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
+                </span>
+                <span v-if="inCart(p.id)" class="badge blue tabular-nums">× {{ num(inCart(p.id)) }}</span>
+                <strong class="shrink-0 tabular-nums">{{ money(p.salePrice) }}</strong>
+              </AutocompleteItem>
+            </AutocompleteList>
+          </AutocompleteContent>
+        </Autocomplete>
 
         <p v-if="error" class="error-box m-0" role="alert">{{ error }}</p>
 

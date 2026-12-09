@@ -250,6 +250,20 @@
     @apply font-semibold text-ink;
   }
 
+  /* New sale: product search suggestions (ui-sdk Autocomplete). The highlighted row must read at a glance. */
+  .sale-results {
+    @apply z-50 max-h-[min(420px,var(--available-height))] min-w-(--anchor-width) rounded-xl border-line bg-card p-1.5 shadow-overlay;
+  }
+  .sale-results .sale-result {
+    @apply flex min-h-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start;
+  }
+  .sale-results .sale-result[data-highlighted] {
+    @apply bg-accent/10 ring-1 ring-accent/45 ring-inset;
+  }
+  .sale-results .sale-result[data-highlighted] .font-medium {
+    @apply text-accent;
+  }
+
   /* ui-sdk NumberInput (AppNumber): the field carries .input, so undo ui-sdk's centered 4rem box */
   .app-number {
     @apply flex min-w-0 flex-auto flex-col;
