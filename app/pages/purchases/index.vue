@@ -47,14 +47,20 @@ const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
     </div>
 
     <div class="toolbar">
-      <select v-model="supplierFilter" class="select">
-        <option value="">{{ $t('purchases.allSuppliers') }}</option>
-        <option v-for="s in suppliers.items.value" :key="s.id" :value="s.id">{{ s.company }}</option>
-      </select>
-      <select v-model="productFilter" class="select">
-        <option value="">{{ $t('purchases.allProducts') }}</option>
-        <option v-for="p in products.items.value" :key="p.id" :value="p.id">{{ p.name }}</option>
-      </select>
+      <AppSelect
+        v-model="supplierFilter"
+        class="select"
+        searchable
+        :aria-label="$t('purchases.supplier')"
+        :options="[{ value: '', label: $t('purchases.allSuppliers') }, ...suppliers.items.value.map((s) => ({ value: s.id, label: s.company }))]"
+      />
+      <AppSelect
+        v-model="productFilter"
+        class="select"
+        searchable
+        :aria-label="$t('common.product')"
+        :options="[{ value: '', label: $t('purchases.allProducts') }, ...products.items.value.map((p) => ({ value: p.id, label: p.name }))]"
+      />
       <div class="segmented">
         <button :class="{ on: typeFilter === '' }" @click="typeFilter = ''">{{ $t('common.all') }}</button>
         <button :class="{ on: typeFilter === 'purchase' }" @click="typeFilter = 'purchase'">{{ $t('purchases.purchase') }}</button>

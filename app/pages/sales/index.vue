@@ -45,14 +45,19 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
 
     <div class="toolbar">
       <input v-model="q" class="input min-w-35!" :placeholder="$t('sales.searchNumber')" />
-      <select v-model="customerFilter" class="select">
-        <option value="">{{ $t('sales.allCustomers') }}</option>
-        <option v-for="c in customers.items.value" :key="c.id" :value="c.id">{{ customerLabel(c.id) }}</option>
-      </select>
-      <select v-model="method" class="select min-w-35!">
-        <option value="">{{ $t('sales.allMethods') }}</option>
-        <option v-for="m in PAYMENT_METHODS" :key="m" :value="m">{{ $t(`sales.methods.${m}`) }}</option>
-      </select>
+      <AppSelect
+        v-model="customerFilter"
+        class="select"
+        searchable
+        :aria-label="$t('sales.customer')"
+        :options="[{ value: '', label: $t('sales.allCustomers') }, ...customers.items.value.map((c) => ({ value: c.id, label: customerLabel(c.id) }))]"
+      />
+      <AppSelect
+        v-model="method"
+        class="select min-w-35!"
+        :aria-label="$t('sales.payment')"
+        :options="[{ value: '', label: $t('sales.allMethods') }, ...PAYMENT_METHODS.map((m) => ({ value: m, label: $t(`sales.methods.${m}`) }))]"
+      />
       <input v-model="from" class="input min-w-0!" type="date" :aria-label="$t('common.from')" />
       <input v-model="to" class="input min-w-0!" type="date" :aria-label="$t('common.to')" />
       <div class="segmented" role="group" :aria-label="$t('sales.discount')">

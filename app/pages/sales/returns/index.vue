@@ -177,7 +177,7 @@ async function save() {
                 <td class="tabular-nums">{{ l.qty }}</td>
                 <td class="tabular-nums">{{ l.returned }}</td>
                 <td>
-                  <input v-model.number="qty[l.productId]" type="number" min="0" :max="l.qty - l.returned" :disabled="l.qty - l.returned <= 0" class="input w-[90px] tabular-nums" />
+                  <AppNumber v-model="qty[l.productId]" min="0" :max="l.qty - l.returned" :disabled="l.qty - l.returned <= 0" class="input w-[90px] tabular-nums" />
                 </td>
               </tr>
             </tbody>

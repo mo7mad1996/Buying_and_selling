@@ -113,13 +113,19 @@ const total = computed(() => items.value.reduce((s, l) => s + l.qty * l.price, 0
         <tbody>
           <tr v-for="(l, i) in items" :key="i">
             <td>
-              <select class="select" :value="l.productId" required @change="pick(i, ($event.target as HTMLSelectElement).value)">
-                <option value="" disabled>{{ $t('purchases.selectProduct') }}</option>
-                <option v-for="p in products.items.value" :key="p.id" :value="p.id">{{ p.name }} ({{ p.stock }})</option>
-              </select>
+              <AppSelect
+                class="select"
+                :model-value="l.productId"
+                required
+                searchable
+                :placeholder="$t('purchases.selectProduct')"
+                :aria-label="$t('common.product')"
+                :options="products.items.value.map((p) => ({ value: p.id, label: `${p.name} (${p.stock})` }))"
+                @change="(v) => pick(i, v)"
+              />
             </td>
-            <td><input class="input tabular-nums" type="number" min="1" step="1" :value="l.qty" required @input="patch(i, 'qty', +($event.target as HTMLInputElement).value)" /></td>
-            <td><input class="input tabular-nums" type="number" min="0" step="0.01" :value="l.price" required @input="patch(i, 'price', +($event.target as HTMLInputElement).value)" /></td>
+            <td><AppNumber class="input tabular-nums" min="1" step="1" :model-value="l.qty" required @input="patch(i, 'qty', +($event.target as HTMLInputElement).value)" /></td>
+            <td><AppNumber class="input tabular-nums" min="0" step="0.01" :model-value="l.price" required @input="patch(i, 'price', +($event.target as HTMLInputElement).value)" /></td>
             <td class="tabular-nums">{{ money(l.qty * l.price) }}</td>
             <td><button type="button" class="icon-btn danger" :aria-label="$t('common.remove')" @click="drop(i)"><AppIcon name="lucide:trash-2" :size="16" /></button></td>
           </tr>

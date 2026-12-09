@@ -92,7 +92,7 @@ function remove(s: Supplier) {
         <label class="field full"><span>{{ $t('suppliers.company') }}</span><input v-model="form.company" class="input" required /></label>
         <label class="field"><span>{{ $t('suppliers.contact') }}</span><input v-model="form.contact" class="input" /></label>
         <label class="field"><span>{{ $t('suppliers.phone') }}</span><input v-model="form.phone" class="input" dir="ltr" required /></label>
-        <label class="field"><span>{{ $t('suppliers.openingBalance') }}</span><input v-model.number="form.openingBalance" class="input tabular-nums" type="number" step="0.01" /><small>{{ $t('suppliers.openingHint') }}</small></label>
+        <label class="field"><span>{{ $t('suppliers.openingBalance') }}</span><AppNumber v-model="form.openingBalance" class="input tabular-nums" step="0.01" /><small>{{ $t('suppliers.openingHint') }}</small></label>
         <label class="field full"><span>{{ $t('common.notes') }}</span><textarea v-model="form.notes" class="input" rows="2" /></label>
       </form>
       <template #footer="{ close }">

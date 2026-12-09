@@ -101,10 +101,15 @@ const BADGE: Record<Kind, string> = { sale: 'red', saleReturn: 'amber', purchase
 
     <div class="toolbar">
       <div class="flex items-center gap-1">
-        <select v-model="productId" class="select min-w-60" :aria-label="$t('movement.pick')">
-          <option value="">{{ $t('movement.pick') }}</option>
-          <option v-for="p in productList" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
+        <AppSelect
+          v-model="productId"
+          class="select min-w-60"
+          required
+          searchable
+          :placeholder="$t('movement.pick')"
+          :aria-label="$t('movement.pick')"
+          :options="productList.map((p) => ({ value: p.id, label: p.name }))"
+        />
         <ScanButton @scan="onScan" />
       </div>
       <input v-model="from" class="input min-w-0!" type="date" :aria-label="$t('common.from')" />

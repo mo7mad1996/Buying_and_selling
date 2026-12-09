@@ -101,22 +101,19 @@ function remove(p: Product) {
         :placeholder="$t('products.searchPlaceholder')"
       />
       <ScanButton @scan="(c) => (q = c)" />
-      <select
+      <AppSelect
         v-model="categoryFilter"
         class="select"
         :aria-label="$t('products.category')"
-      >
-        <option value="">{{ $t("categories.all") }}</option>
-        <option v-for="c in categoryList" :key="c.id" :value="c.id">
-          {{ categoryLabel(c) }}
-        </option>
-      </select>
-      <select v-model="supplierFilter" class="select">
-        <option value="">{{ $t("purchases.allSuppliers") }}</option>
-        <option v-for="s in suppliers.items.value" :key="s.id" :value="s.id">
-          {{ s.company }}
-        </option>
-      </select>
+        :options="[{ value: '', label: $t('categories.all') }, ...categoryList.map((c) => ({ value: c.id, label: categoryLabel(c) }))]"
+      />
+      <AppSelect
+        v-model="supplierFilter"
+        class="select"
+        searchable
+        :aria-label="$t('products.supplier')"
+        :options="[{ value: '', label: $t('purchases.allSuppliers') }, ...suppliers.items.value.map((s) => ({ value: s.id, label: s.company }))]"
+      />
       <div class="segmented" role="group" :aria-label="$t('products.stock')">
         <button :class="{ on: stockFilter === '' }" @click="stockFilter = ''">
           {{ $t("common.all") }}

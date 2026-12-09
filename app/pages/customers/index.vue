@@ -114,8 +114,8 @@ function remove(c: Customer) {
       <form id="customer-form" class="form-grid" @submit.prevent="save">
         <label class="field"><span>{{ $t('common.name') }}</span><input v-model="form.name" class="input" required /></label>
         <label class="field"><span>{{ $t('common.phone') }}</span><input v-model="form.phone" class="input" dir="ltr" /></label>
-        <label class="field"><span>{{ $t('customers.openingBalance') }}</span><input v-model.number="form.openingBalance" class="input tabular-nums" type="number" step="0.01" /></label>
-        <label class="field"><span>{{ $t('customers.creditLimit') }}</span><input v-model.number="form.creditLimit" class="input tabular-nums" type="number" min="0" step="0.01" /></label>
+        <label class="field"><span>{{ $t('customers.openingBalance') }}</span><AppNumber v-model="form.openingBalance" class="input tabular-nums" step="0.01" /></label>
+        <label class="field"><span>{{ $t('customers.creditLimit') }}</span><AppNumber v-model="form.creditLimit" class="input tabular-nums" min="0" step="0.01" /></label>
         <label class="field full"><span>{{ $t('common.address') }}</span><textarea v-model="form.address" class="input" rows="2" /></label>
       </form>
       <template #footer="{ close }">

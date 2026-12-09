@@ -330,13 +330,11 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
               <!-- Stepper -->
               <div class="flex items-center rounded-lg border border-tool bg-canvas">
                 <button type="button" class="grid size-8 place-items-center text-muted hover:text-ink disabled:opacity-40" :disabled="l.qty <= 1" :aria-label="$t('sales.less')" @click="setQty(l, l.qty - 1); refocus()">−</button>
-                <input
+                <AppNumber
                   :data-qty="l.productId"
                   class="w-12 rounded-md border-0 bg-transparent text-center tabular-nums outline-none focus:bg-accent/10 focus:text-accent"
-                  type="number"
                   min="1"
-                  inputmode="numeric"
-                  :value="l.qty"
+                  :model-value="l.qty"
                   :aria-label="$t('common.qty')"
                   @change="setQty(l, +($event.target as HTMLInputElement).value)"
                   @keydown.enter.prevent="confirmQty(l, $event)"
@@ -360,7 +358,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-muted">{{ $t('sales.discount') }}</span>
-            <input v-model.number="discount" class="input w-30 px-2! py-1.5! text-end tabular-nums" type="number" min="0" step="0.01" :max="subtotal" />
+            <AppNumber v-model="discount" class="input w-30 px-2! py-1.5! text-end tabular-nums" min="0" step="0.01" :max="subtotal" />
           </div>
           <div class="mt-2 flex items-end justify-between gap-2 border-t border-line pt-4">
             <span class="text-muted">{{ $t('common.total') }}</span>
@@ -403,12 +401,10 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
         <template v-if="isCash">
           <label class="field">
             <span>{{ $t('sales.received') }}</span>
-            <input
+            <AppNumber
               ref="receivedInput"
-              v-model.number="received"
+              v-model="received"
               class="input py-3! text-center text-xl! tabular-nums"
-              type="number"
-              inputmode="decimal"
               min="0"
               step="0.01"
               :placeholder="String(total)"
@@ -423,10 +419,15 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
         <template v-else-if="paymentMethod === 'credit'">
           <label class="field">
             <span>{{ $t('sales.customer') }}</span>
-            <select ref="customerSelect" v-model="customerId" class="select" required>
-              <option value="" disabled>{{ $t('sales.chooseCustomer') }}</option>
-              <option v-for="c in creditCustomers" :key="c.id" :value="c.id">{{ c.name }}<template v-if="c.phone"> · {{ c.phone }}</template></option>
-            </select>
+            <AppSelect
+              ref="customerSelect"
+              v-model="customerId"
+              class="select"
+              required
+              searchable
+              :placeholder="$t('sales.chooseCustomer')"
+              :options="creditCustomers.map((c) => ({ value: c.id, label: c.phone ? `${c.name} · ${c.phone}` : c.name }))"
+            />
             <small v-if="!creditCustomers.length">
               {{ $t('sales.noCreditCustomers') }}
               <NuxtLink v-if="can('customers_create')" to="/customers">{{ $t('customers.new') }}</NuxtLink>
@@ -436,11 +437,9 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
             <label class="field">
               <span>{{ $t('sales.paidNow') }}</span>
               <div class="flex items-center gap-2">
-                <input
-                  v-model.number="paidNow"
+                <AppNumber
+                  v-model="paidNow"
                   class="input tabular-nums"
-                  type="number"
-                  inputmode="decimal"
                   min="0"
                   step="0.01"
                   :max="total"

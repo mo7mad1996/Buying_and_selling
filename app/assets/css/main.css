@@ -2,6 +2,27 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 
+/* ui-sdk components read --ui-* tokens: point them at ours so they follow the app's look and its data-theme switch. */
+:root {
+  --ui-background: var(--bg);
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--surface);
+  --ui-muted-foreground: var(--muted);
+  --ui-border: var(--line);
+  --ui-input: var(--tool-line);
+  --ui-primary: var(--btn);
+  --ui-primary-foreground: var(--btn-fg);
+  --ui-destructive: var(--danger);
+  --ui-ring: color-mix(in srgb, var(--accent) 20%, transparent);
+  --ui-ring-border: var(--accent);
+  --ui-overlay: var(--overlay);
+  --ui-shadow: var(--elev-overlay);
+  --ui-radius: 6px;
+  --ui-font-size: 0.875rem;
+  --ui-font-sans: "Inter", "Cairo", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
 /* Theme switch is driven by <html data-theme="...">, not prefers-color-scheme. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -109,9 +130,6 @@
   [dir="rtl"] body {
     @apply font-arabic;
   }
-  a {
-    @apply text-accent hover:underline;
-  }
   button {
     @apply cursor-pointer;
   }
@@ -122,6 +140,11 @@
 
 /* Shared primitives. Layout and one-off styling live in utility classes in the templates. */
 @layer components {
+  /* Links live here, not in base: ui-sdk's web.css (layered inside components) restyles a
+     plain <a> as black and underlined, and base would lose to it. */
+  a {
+    @apply text-accent no-underline hover:underline;
+  }
   .display {
     @apply font-display font-medium;
   }
@@ -203,18 +226,42 @@
   .select {
     @apply w-full rounded-md border border-tool bg-canvas px-3 py-2 leading-5 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
   }
-  /* number fields look like text fields: no spin buttons */
-  input[type="number"] {
-    appearance: textfield;
-    -moz-appearance: textfield;
-  }
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
   textarea.input {
     @apply min-h-18 resize-y;
+  }
+
+  /* ui-sdk Select (AppSelect): the trigger carries .select, so undo ui-sdk's fixed size */
+  .select[data-slot="select-trigger"] {
+    @apply h-auto min-w-0 justify-between gap-2 text-start;
+  }
+  .select[data-slot="select-trigger"][data-open] {
+    @apply border-accent ring-3 ring-accent/20;
+  }
+  .app-select-content {
+    @apply z-50 min-w-(--anchor-width) rounded-lg border-line p-1 shadow-overlay;
+  }
+  .app-select-content [data-slot="select-item"] {
+    @apply min-h-8 rounded-md px-2.5 text-[13px] text-ink-2;
+  }
+  .app-select-content [data-slot="select-item"][data-highlighted] {
+    @apply bg-board text-ink;
+  }
+  .app-select-content [data-slot="select-item"][data-selected] {
+    @apply font-semibold text-ink;
+  }
+
+  /* ui-sdk NumberInput (AppNumber): the field carries .input, so undo ui-sdk's centered 4rem box */
+  .app-number {
+    @apply flex min-w-0 flex-auto flex-col;
+  }
+  .app-number > [data-slot="number-input-group"] {
+    @apply flex w-full items-stretch;
+  }
+  .app-number [data-slot="number-input-control"] {
+    @apply m-0 h-auto min-w-0 text-start;
+  }
+  .app-number :is([data-slot="number-input-decrement"], [data-slot="number-input-increment"]) {
+    @apply size-8 shrink-0 self-center rounded-md border-0 bg-transparent text-muted hover:text-ink;
   }
   .check {
     @apply inline-flex cursor-pointer items-center gap-2 select-none;

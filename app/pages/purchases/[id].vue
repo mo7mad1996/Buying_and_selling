@@ -241,10 +241,14 @@ const title = computed(() =>
           <div v-reveal class="card flex flex-wrap items-end gap-4 p-5!">
             <label class="field min-w-60 flex-1">
               <span>{{ $t('purchases.supplier') }}</span>
-              <select v-model="form.supplierId" class="select" required>
-                <option value="" disabled>{{ $t('purchases.selectSupplier') }}</option>
-                <option v-for="s in suppliers.items.value" :key="s.id" :value="s.id">{{ s.company }}</option>
-              </select>
+              <AppSelect
+                v-model="form.supplierId"
+                class="select"
+                required
+                searchable
+                :placeholder="$t('purchases.selectSupplier')"
+                :options="suppliers.items.value.map((s) => ({ value: s.id, label: s.company }))"
+              />
               <small v-if="!suppliers.items.value.length">
                 <NuxtLink v-if="can('suppliers_manage')" to="/suppliers">{{ $t('purchases.addSupplierFirst') }}</NuxtLink>
               </small>
@@ -354,13 +358,11 @@ const title = computed(() =>
                 <!-- Quantity stepper -->
                 <div class="flex items-center rounded-lg border border-tool bg-canvas">
                   <button type="button" class="grid size-8 place-items-center text-muted hover:text-ink disabled:opacity-40" :disabled="l.qty <= 1" :aria-label="$t('sales.less')" @click="setQty(l, l.qty - 1)">−</button>
-                  <input
+                  <AppNumber
                     :data-qty="l.productId"
                     class="w-12 rounded-md border-0 bg-transparent text-center tabular-nums outline-none focus:bg-accent/10 focus:text-accent"
-                    type="number"
                     min="1"
-                    inputmode="numeric"
-                    :value="l.qty"
+                    :model-value="l.qty"
                     :aria-label="$t('common.qty')"
                     @change="setQty(l, +($event.target as HTMLInputElement).value)"
                     @keydown.enter.prevent="setQty(l, +($event.target as HTMLInputElement).value); refocus()"
@@ -371,12 +373,11 @@ const title = computed(() =>
                 <!-- Unit cost -->
                 <label class="col-span-1 flex items-center gap-2 sm:col-span-1">
                   <span class="text-xs text-muted sm:sr-only">{{ $t('purchases.cost') }}</span>
-                  <input
+                  <AppNumber
                     class="input py-1.5! text-end tabular-nums"
-                    type="number"
                     min="0"
                     step="0.01"
-                    :value="l.price"
+                    :model-value="l.price"
                     :aria-label="$t('purchases.cost')"
                     @change="setPrice(l, +($event.target as HTMLInputElement).value)"
                   />
@@ -417,10 +418,9 @@ const title = computed(() =>
                 <span v-if="discount" class="text-xs font-normal text-success tabular-nums">− {{ money(discount) }}</span>
               </span>
               <div class="flex items-stretch gap-2">
-                <input
-                  v-model.number="form.discountValue"
+                <AppNumber
+                  v-model="form.discountValue"
                   class="input tabular-nums"
-                  type="number"
                   min="0"
                   step="0.01"
                   :max="form.discountType === 'percent' ? 100 : subtotal"
@@ -446,7 +446,7 @@ const title = computed(() =>
             <label class="field">
               <span>{{ isReturn ? $t('purchases.refunded') : $t('purchases.paid') }}</span>
               <div class="flex items-center gap-2">
-                <input v-model.number="form.paid" class="input tabular-nums" type="number" min="0" step="0.01" :max="total" placeholder="0" />
+                <AppNumber v-model="form.paid" class="input tabular-nums" min="0" step="0.01" :max="total" placeholder="0" />
                 <button type="button" class="tool shrink-0" @click="form.paid = total">{{ $t('common.all') }}</button>
               </div>
             </label>

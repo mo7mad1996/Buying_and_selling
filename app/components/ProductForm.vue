@@ -161,17 +161,20 @@ async function save() {
         </div>
       </Transition>
     </div>
-    <label class="field"><span>{{ $t('products.purchasePrice') }}</span><input v-model.number="form.purchasePrice" class="input tabular-nums" type="number" min="0" step="0.01" required /></label>
-    <label class="field"><span>{{ $t('products.salePrice') }}</span><input v-model.number="form.salePrice" class="input tabular-nums" type="number" min="0" step="0.01" required /></label>
-    <label class="field"><span>{{ $t('products.stock') }}</span><input v-model.number="form.stock" class="input tabular-nums" type="number" min="0" step="1" required /></label>
-    <label class="field"><span>{{ $t('products.minStock') }}</span><input v-model.number="form.minStock" class="input tabular-nums" type="number" min="0" step="1" /></label>
+    <label class="field"><span>{{ $t('products.purchasePrice') }}</span><AppNumber v-model="form.purchasePrice" class="input tabular-nums" min="0" step="0.01" required /></label>
+    <label class="field"><span>{{ $t('products.salePrice') }}</span><AppNumber v-model="form.salePrice" class="input tabular-nums" min="0" step="0.01" required /></label>
+    <label class="field"><span>{{ $t('products.stock') }}</span><AppNumber v-model="form.stock" class="input tabular-nums" min="0" step="1" required /></label>
+    <label class="field"><span>{{ $t('products.minStock') }}</span><AppNumber v-model="form.minStock" class="input tabular-nums" min="0" step="1" /></label>
     <div class="field full">
       <label for="product-supplier"><span class="text-[13px] font-medium text-ink-2">{{ $t('products.supplier') }}</span></label>
       <div class="flex items-center gap-2">
-        <select id="product-supplier" v-model="form.supplierId" class="select min-w-0 flex-1">
-          <option value="">{{ $t('products.noSupplier') }}</option>
-          <option v-for="s in suppliers.items.value" :key="s.id" :value="s.id">{{ s.company }}</option>
-        </select>
+        <AppSelect
+          id="product-supplier"
+          v-model="form.supplierId"
+          class="select min-w-0 flex-1"
+          searchable
+          :options="[{ value: '', label: $t('products.noSupplier') }, ...suppliers.items.value.map((s) => ({ value: s.id, label: s.company }))]"
+        />
         <button
           v-if="can('suppliers_manage')"
           type="button"

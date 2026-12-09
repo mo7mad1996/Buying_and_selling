@@ -222,15 +222,14 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
             <td class="tabular-nums">{{ num(x.items.length) }}</td>
             <td class="tabular-nums"><strong>{{ money(x.total) }}</strong></td>
             <td>
-              <select
-                class="badge cursor-pointer appearance-none bg-transparent pe-2"
+              <AppSelect
+                class="badge h-auto! min-w-0! cursor-pointer bg-transparent! pe-1.5"
                 :class="statusClass(x)"
-                :value="x.status"
+                :model-value="x.status"
                 :aria-label="$t('common.status')"
-                @change="setStatus(x, ($event.target as HTMLSelectElement).value as QuoteStatus)"
-              >
-                <option v-for="s in QUOTE_STATUSES" :key="s" :value="s">{{ $t(`quotes.status.${s}`) }}</option>
-              </select>
+                :options="QUOTE_STATUSES.map((s) => ({ value: s, label: $t(`quotes.status.${s}`) }))"
+                @change="(v) => setStatus(x, v as QuoteStatus)"
+              />
               <span v-if="isExpired(x)" class="badge red ms-1">{{ $t('quotes.expired') }}</span>
             </td>
             <td>
@@ -272,7 +271,7 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
 
         <label class="field">
           <span>{{ $t('sales.discount') }}</span>
-          <input v-model.number="form.discount" class="input tabular-nums" type="number" min="0" step="0.01" :max="formSubtotal" />
+          <AppNumber v-model="form.discount" class="input tabular-nums" min="0" step="0.01" :max="formSubtotal" />
         </label>
         <div class="field">
           <span>{{ $t('common.total') }}</span>
@@ -280,9 +279,11 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
         </div>
         <label class="field">
           <span>{{ $t('common.status') }}</span>
-          <select v-model="form.status" class="select">
-            <option v-for="s in QUOTE_STATUSES" :key="s" :value="s">{{ $t(`quotes.status.${s}`) }}</option>
-          </select>
+          <AppSelect
+            v-model="form.status"
+            class="select"
+            :options="QUOTE_STATUSES.map((s) => ({ value: s, label: $t(`quotes.status.${s}`) }))"
+          />
         </label>
         <label class="field full"><span>{{ $t('common.notes') }}</span><textarea v-model="form.notes" class="input" rows="2" :placeholder="$t('quotes.notesHint')" /></label>
         <div v-if="error" class="error-box full">{{ error }}</div>

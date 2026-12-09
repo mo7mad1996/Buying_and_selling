@@ -257,7 +257,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
           </div>
         </fieldset>
 
-        <label class="field"><span>{{ $t('users.treasury') }}</span><input v-model.number="form.treasury" class="input tabular-nums" type="number" step="0.01" /></label>
+        <label class="field"><span>{{ $t('users.treasury') }}</span><AppNumber v-model="form.treasury" class="input tabular-nums" step="0.01" /></label>
         <label class="check self-end pb-2 sm:pb-2.5"><input v-model="form.active" type="checkbox" /> {{ $t('users.active') }}</label>
         <!-- Permissions -->
         <fieldset class="full m-0 flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
@@ -324,7 +324,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
           <label class="field">
             <span>{{ $t('users.amount') }}</span>
             <div class="flex items-center gap-2">
-              <input ref="amountInput" v-model.number="move.amount" class="input tabular-nums" type="number" min="0.01" step="0.01" :max="sourceBalance" required />
+              <AppNumber ref="amountInput" v-model="move.amount" class="input tabular-nums" min="0.01" step="0.01" :max="sourceBalance" required />
               <button type="button" class="tool shrink-0" @click="move.amount = sourceBalance">{{ $t('common.all') }}</button>
             </div>
             <small>{{ moveType === 'transfer' ? $t('users.availableMine', { n: money(sourceBalance) }) : $t('users.available', { n: money(sourceBalance) }) }}</small>

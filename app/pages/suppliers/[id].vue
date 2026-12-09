@@ -89,7 +89,7 @@ async function submitPay() {
             <label class="field">
               <span>{{ $t('users.amount') }}</span>
               <div class="flex items-center gap-2">
-                <input ref="amountInput" v-model.number="pay.amount" class="input tabular-nums" type="number" min="0.01" step="0.01" :max="maxPay" required />
+                <AppNumber ref="amountInput" v-model="pay.amount" class="input tabular-nums" min="0.01" step="0.01" :max="maxPay" required />
                 <button type="button" class="tool shrink-0" @click="pay.amount = maxPay">{{ $t('common.all') }}</button>
               </div>
             </label>
