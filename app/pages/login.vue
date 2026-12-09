@@ -81,10 +81,10 @@ onBeforeUnmount(() => window.clearInterval(tick));
         <div class="flex items-center gap-2">
           <div class="segmented">
             <button :class="{ on: locale === 'ar' }" @click="setLocale('ar')">
-              ع
+              <AppIcon name="tabler-flags:egypt" class="h-4" />
             </button>
             <button :class="{ on: locale === 'en' }" @click="setLocale('en')">
-              EN
+              <AppIcon name="tabler-flags:united-kingdom" class="h-4" />
             </button>
           </div>
           <button
