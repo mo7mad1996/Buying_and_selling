@@ -14,7 +14,7 @@ export interface PermissionGroup {
 export const PERMISSION_TREE: PermissionGroup[] = [
   { key: 'sales', label: 'nav.groups.sales', icon: 'lucide:shopping-cart', children: ['sales_create', 'sales_view', 'treasury_view', 'returns_manage', 'quotes_manage'] },
   { key: 'customers', label: 'nav.groups.customers', icon: 'lucide:users', children: ['customers_view', 'customers_create', 'customers_edit', 'customers_pay'] },
-  { key: 'inventory', label: 'nav.groups.inventory', icon: 'lucide:package', children: ['products_manage', 'suppliers_manage', 'purchases_manage'] },
+  { key: 'inventory', label: 'nav.groups.inventory', icon: 'lucide:package', children: ['products_manage', 'products_movement', 'suppliers_manage', 'purchases_manage'] },
   { key: 'admin', label: 'nav.groups.admin', icon: 'lucide:shield', children: ['users_manage', 'pharmacy_edit'] },
 ]
 
@@ -49,6 +49,7 @@ export const NAV: NavGroup[] = [
     label: 'nav.groups.inventory',
     items: [
       { to: '/products', label: 'nav.products', icon: 'lucide:package', permission: 'products_manage' },
+      { to: '/products/movement', label: 'nav.movement', icon: 'lucide:arrow-left-right', permission: 'products_movement' },
       { to: '/products/categories', label: 'nav.categories', icon: 'lucide:tag', permission: 'products_manage' },
       { to: '/suppliers', label: 'nav.suppliers', icon: 'lucide:truck', permission: 'suppliers_manage' },
       { to: '/purchases', label: 'nav.purchases', icon: 'lucide:file-text', permission: 'purchases_manage' },

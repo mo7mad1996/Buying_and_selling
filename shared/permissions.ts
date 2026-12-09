@@ -3,6 +3,7 @@ export const ALL_PERMISSIONS = [
   'pharmacy_edit',
   'users_manage',
   'products_manage',
+  'products_movement',
   'suppliers_manage',
   'purchases_manage',
   'sales_create',

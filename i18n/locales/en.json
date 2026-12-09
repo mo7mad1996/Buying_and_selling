@@ -72,7 +72,8 @@
     "users": "Users",
     "settings": "Settings",
     "quotes": "Quotations",
-    "categories": "Categories"
+    "categories": "Categories",
+    "movement": "Item movement"
   },
   "perms": {
     "pharmacy_edit": "Edit business details",
@@ -88,7 +89,8 @@
     "customers_view": "View customers",
     "customers_create": "Add customers",
     "customers_edit": "Edit and delete customers",
-    "customers_pay": "Collect customer payments"
+    "customers_pay": "Collect customer payments",
+    "products_movement": "View item movement"
   },
   "auth": {
     "subtitle": "Sign in to your dashboard",
@@ -495,5 +497,22 @@
     "in-use": "Cannot delete: invoices or payments are linked to it",
     "network": "Cannot reach the server",
     "db-down": "The database is unavailable right now, try again shortly"
+  },
+  "movement": {
+    "title": "Item movement",
+    "subtitle": "Everything that went in and out of an item: sales, purchases and returns, with the balance after each move",
+    "pick": "Choose an item",
+    "in": "In",
+    "out": "Out",
+    "balance": "Balance",
+    "doc": "Document",
+    "sale": "Sale",
+    "saleReturn": "Sale return",
+    "purchase": "Purchase",
+    "purchaseReturn": "Return to supplier",
+    "open": "Item movement",
+    "empty": "Choose an item to see its movement",
+    "opening": "Opening balance",
+    "closing": "Closing balance"
   }
 }

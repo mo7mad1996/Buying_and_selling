@@ -23,3 +23,10 @@ export function generateProductCode() {
 export function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
+
+/** Local calendar day as YYYY-MM-DD, `offset` days after `from` (default now). */
+export function dayISO(offset = 0, from: string | number | Date = Date.now()) {
+  const d = new Date(from)
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

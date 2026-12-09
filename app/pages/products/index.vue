@@ -4,6 +4,7 @@ import type { Product } from '~/composables/useDb'
 definePageMeta({ permission: 'products_manage' })
 
 const { t } = useI18n()
+const { can } = useAuth()
 const { products, suppliers } = useDb()
 const { money, num } = useFormat()
 
@@ -121,6 +122,7 @@ function remove(p: Product) {
             <td>{{ suppliers.get(p.supplierId)?.company ?? '-' }}</td>
             <td>
               <div class="row-actions">
+                <NuxtLink v-if="can('products_movement')" :to="{ path: '/products/movement', query: { product: p.id } }" class="icon-btn" :title="$t('movement.open')" :aria-label="$t('movement.open')"><AppIcon name="lucide:arrow-left-right" :size="16" /></NuxtLink>
                 <NuxtLink :to="`/products/${p.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
                 <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(p)"><AppIcon name="lucide:pencil" :size="16" /></button>
                 <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(p)"><AppIcon name="lucide:trash-2" :size="16" /></button>

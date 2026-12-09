@@ -220,7 +220,7 @@ export const RESOURCES: Record<CollectionName, Resource> = {
   },
 
   // Money and stock documents: written only through their own endpoints.
-  purchases: { model: Purchase, read: ['purchases_manage', 'suppliers_manage', 'products_manage'], ...readonly },
+  purchases: { model: Purchase, read: ['purchases_manage', 'suppliers_manage', 'products_manage', 'products_movement'], ...readonly },
   sales: { model: Sale, read: [], ...readonly },
   'sale-returns': { model: MODELS['sale-returns'], read: [], ...readonly },
   'treasury-moves': { model: MODELS['treasury-moves'], read: ['users_manage', 'treasury_view'], ...readonly },

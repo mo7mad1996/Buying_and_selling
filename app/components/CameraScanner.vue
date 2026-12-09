@@ -22,10 +22,16 @@ let done = false
 
 const FORMATS = ['qr_code', 'code_128', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_39', 'code_93', 'itf', 'codabar', 'data_matrix']
 
+/* success beep, loaded ahead so it plays the moment a code is read */
+const beep = new Audio('/scanner-sound.mp3')
+beep.preload = 'auto'
+
 function found(code: string) {
   if (done || !code) return
   done = true
   navigator.vibrate?.(70)
+  beep.currentTime = 0
+  beep.play().catch(() => {})
   emit('detected', code.trim())
   close()
 }
