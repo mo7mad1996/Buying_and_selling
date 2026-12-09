@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   // SPA dashboard; its API (server/) runs in the same Nuxt server and stores data in MongoDB.
   ssr: false,
 
-  modules: ["@nuxtjs/i18n", "@nuxt/icon"],
+  modules: ["@nuxtjs/i18n", "@nuxt/icon", "@ui-sdk/vue"],
 
   // Icons from https://icones.js.org (Iconify). Sets are installed locally, so nothing is fetched online.
   icon: {

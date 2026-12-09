@@ -17,6 +17,8 @@
     "@nuxt/icon": "^2.6.4",
     "@nuxtjs/i18n": "^10.7.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/vue": "^0.1.0-beta.24",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "bcryptjs": "^3.0.3",
