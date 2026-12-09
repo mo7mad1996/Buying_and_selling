@@ -83,6 +83,13 @@ function regenerate() {
   form.code = code
 }
 
+/* a code read by the camera replaces the generated one; digit-only codes come from printed barcodes */
+function onScan(code: string) {
+  form.code = code
+  if (/^\d+$/.test(code)) form.codeType = 'barcode'
+  error.value = ''
+}
+
 const saving = ref(false)
 async function save() {
   if (saving.value) return
@@ -187,6 +194,7 @@ async function save() {
           <button type="button" :class="{ on: form.codeType === 'barcode' }" @click="form.codeType = 'barcode'">{{ $t('products.barcode') }}</button>
         </div>
         <input v-model="form.code" class="input mono min-w-55 flex-1" required pattern="[A-Za-z0-9\-]+" />
+        <ScanButton @scan="onScan" />
         <button type="button" class="tool" @click="regenerate"><AppIcon name="lucide:refresh-cw" :size="16" />{{ $t('products.generate') }}</button>
       </div>
     </div>

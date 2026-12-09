@@ -14,7 +14,7 @@ export default defineNuxtConfig({
   icon: {
     mode: "svg", // inline <svg>, so currentColor and [&_svg] styles keep working
     provider: "server",
-    serverBundle: { collections: ["lucide", "openmoji"] },
+    serverBundle: { collections: ["lucide", "openmoji", "iconoven"] },
     clientBundle: { scan: true, sizeLimitKb: 256 },
   },
 
