@@ -358,7 +358,8 @@
     "paidNow": "المدفوع الآن",
     "paidNowHint": "اختياري. اتركه فارغًا ليُضاف المبلغ كله إلى حساب العميل",
     "onAccount": "على حساب {name}",
-    "openInvoice": "فتح الفاتورة"
+    "openInvoice": "فتح الفاتورة",
+    "withDiscount": "ذات الخصم"
   },
   "returns": {
     "title": "مرتجعات البيع",

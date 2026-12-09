@@ -358,7 +358,8 @@
     "paidNow": "Paid now",
     "paidNowHint": "Optional. Leave empty to put the whole amount on account.",
     "onAccount": "On {name}'s account",
-    "openInvoice": "Open invoice"
+    "openInvoice": "Open invoice",
+    "withDiscount": "With discount"
   },
   "returns": {
     "title": "Sales returns",

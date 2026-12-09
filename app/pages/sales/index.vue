@@ -13,6 +13,7 @@ const method = ref<'' | PaymentMethod>('')
 const customerFilter = ref('')
 const from = ref('')
 const to = ref('')
+const discounted = ref(false)
 
 const list = computed(() =>
   sales.items.value.filter((s) => {
@@ -22,7 +23,8 @@ const list = computed(() =>
       (!method.value || s.paymentMethod === method.value) &&
       (!customerFilter.value || s.customerId === customerFilter.value) &&
       (!from.value || d >= from.value) &&
-      (!to.value || d <= to.value)
+      (!to.value || d <= to.value) &&
+      (!discounted.value || s.discount > 0)
     )
   }),
 )
@@ -53,6 +55,10 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
       </select>
       <input v-model="from" class="input min-w-0!" type="date" :aria-label="$t('common.from')" />
       <input v-model="to" class="input min-w-0!" type="date" :aria-label="$t('common.to')" />
+      <div class="segmented" role="group" :aria-label="$t('sales.discount')">
+        <button :class="{ on: !discounted }" @click="discounted = false">{{ $t('common.all') }}</button>
+        <button :class="{ on: discounted }" @click="discounted = true">{{ $t('sales.withDiscount') }}</button>
+      </div>
       <span class="text-muted ms-auto text-[13px]">{{ num(list.length) }} · <strong class="tabular-nums">{{ money(sum) }}</strong></span>
     </div>
 
@@ -61,7 +67,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
         <thead>
           <tr>
             <th>#</th><th>{{ $t('common.date') }}</th><th>{{ $t('sales.customer') }}</th><th>{{ $t('sales.payment') }}</th>
-            <th>{{ $t('sales.cashier') }}</th><th>{{ $t('common.total') }}</th><th />
+            <th>{{ $t('sales.cashier') }}</th><th>{{ $t('sales.discount') }}</th><th>{{ $t('common.total') }}</th><th />
           </tr>
         </thead>
         <tbody v-reveal.stagger>
@@ -71,6 +77,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
             <td>{{ customerLabel(s.customerId) }}</td>
             <td><span class="badge" :class="s.paymentMethod === 'credit' ? 'amber' : 'blue'">{{ $t(`sales.methods.${s.paymentMethod}`) }}</span></td>
             <td>{{ users.get(s.userId)?.name ?? '-' }}</td>
+            <td class="tabular-nums" :class="s.discount > 0 ? 'text-success' : 'text-faint'">{{ s.discount > 0 ? money(s.discount) : '-' }}</td>
             <td class="tabular-nums">
               <strong>{{ money(s.total) }}</strong>
               <div v-if="returnedTotal(s.id)" class="text-danger text-xs">−{{ money(returnedTotal(s.id)) }}</div>
@@ -82,7 +89,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
               </div>
             </td>
           </tr>
-          <tr v-if="!list.length"><td colspan="7" class="empty-row">{{ $t('common.noData') }}</td></tr>
+          <tr v-if="!list.length"><td colspan="8" class="empty-row">{{ $t('common.noData') }}</td></tr>
         </tbody>
       </table>
     </div>

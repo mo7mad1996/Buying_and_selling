@@ -201,6 +201,16 @@
   .select {
     @apply w-full rounded-md border border-tool bg-canvas px-3 py-[3px] leading-5 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
   }
+  /* number fields look like text fields: no spin buttons */
+  input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
   textarea.input {
     @apply min-h-18 resize-y;
   }
