@@ -13,6 +13,8 @@ const props = withDefaults(
   { size: 220 },
 );
 
+const { pharmacy } = usePharmacy();
+
 const qrEl = ref<HTMLElement>();
 const barEl = ref<SVGSVGElement>();
 let qr: QRCodeStyling | null = null;
@@ -103,8 +105,10 @@ const blobToDataUrl = (blob: Blob) =>
     r.readAsDataURL(blob);
   });
 
-/** Prints just the code as a label: image, product name and code text, nothing else from the page. */
+/** Prints the code as a label: business logo and name, then the code, product name and code text. */
 async function print() {
+  const logo = await printLogo(pharmacy.value?.logo);
+  const business = pharmacy.value?.name ?? "";
   let src = "";
   if (props.type === "qr") {
     const blob = await qr?.getRawData("png");
@@ -126,9 +130,12 @@ async function print() {
   frame.srcdoc = `<!doctype html><html dir="${document.dir}"><head><meta charset="utf-8"><title>${esc(props.label || props.code)}</title>
 <style>@page{margin:12mm}body{margin:0;font-family:Inter,Cairo,Arial,sans-serif;color:#2e2e2e;display:flex;justify-content:center}
 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-img{width:${props.type === "qr" ? "60mm" : "80mm"};height:auto}strong{font-size:14pt}span{font:10pt ui-monospace,Consolas,monospace;color:#6a6972}</style></head>
-<body><figure><img src="${src}" alt="">${props.label ? `<strong>${esc(props.label)}</strong>` : ""}${props.type === "qr" ? `<span>${esc(props.code)}</span>` : ""}</figure></body></html>`;
-  frame.onload = () => {
+header{display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid #e4ded3;width:100%}
+header img{width:auto;max-width:18mm;height:12mm;object-fit:contain}header b{font-size:11pt}
+img.code{width:${props.type === "qr" ? "60mm" : "80mm"};height:auto}strong{font-size:14pt}span{font:10pt ui-monospace,Consolas,monospace;color:#6a6972}</style></head>
+<body><figure>${logo || business ? `<header>${logo ? `<img src="${esc(logo)}" alt="">` : ""}${business ? `<b>${esc(business)}</b>` : ""}</header>` : ""}<img class="code" src="${src}" alt="">${props.label ? `<strong>${esc(props.label)}</strong>` : ""}${props.type === "qr" ? `<span>${esc(props.code)}</span>` : ""}</figure></body></html>`;
+  frame.onload = async () => {
+    await imagesReady(frame.contentDocument);
     frame.contentWindow?.focus();
     frame.contentWindow?.print();
     setTimeout(() => frame.remove(), 1000);
