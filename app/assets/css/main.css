@@ -246,6 +246,23 @@
     @apply bg-btn text-btn-fg shadow-pill;
   }
 
+  /* multi-select chips: a field-like box holding toggle pills (checkbox hidden inside each label) */
+  .chips {
+    @apply flex flex-wrap items-center gap-1.5 rounded-md border border-tool bg-canvas p-1.5 transition focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20;
+  }
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-surface px-2.5 py-1 text-[13px] leading-5 font-medium text-ink-2 transition-colors hover:border-tool hover:text-ink;
+  }
+  .chip:has(input:checked) {
+    @apply border-btn bg-btn text-btn-fg shadow-pill;
+  }
+  .chip:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  .chip.add {
+    @apply border-dashed bg-transparent text-muted hover:text-ink;
+  }
+
   .table-wrap {
     @apply overflow-x-auto rounded-xl border border-line bg-card;
   }

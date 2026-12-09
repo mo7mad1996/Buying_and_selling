@@ -110,15 +110,18 @@ async function save() {
   <form id="product-form" class="form-grid" @submit.prevent="save">
     <label class="field full"><span>{{ $t('products.name') }}</span><input v-model="form.name" class="input" required /></label>
     <div class="field full">
-      <span class="text-[13px] font-medium text-ink-2">{{ $t('products.category') }}</span>
-      <div class="flex items-start gap-2">
-        <div class="flex min-w-0 flex-1 flex-wrap gap-2" role="group" :aria-label="$t('products.category')">
-          <label v-for="c in categoryList" :key="c.id" class="badge cursor-pointer gap-1.5">
-            <input v-model="form.categoryIds" type="checkbox" :value="c.id" />{{ categoryLabel(c) }}
-          </label>
-        </div>
-        <button type="button" class="tool shrink-0" :aria-expanded="addingCategory" @click="toggleAddCategory">
-          <AppIcon :name="addingCategory ? 'lucide:x' : 'lucide:plus'" :size="16" />{{ addingCategory ? $t('common.cancel') : $t('categories.new') }}
+      <span class="flex items-center justify-between text-[13px] font-medium text-ink-2">
+        {{ $t('products.category') }}
+        <span class="text-xs font-normal text-muted tabular-nums">{{ form.categoryIds.length }} / {{ categoryList.length }}</span>
+      </span>
+      <div class="chips" role="group" :aria-label="$t('products.category')">
+        <label v-for="c in categoryList" :key="c.id" class="chip">
+          <input v-model="form.categoryIds" type="checkbox" :value="c.id" class="sr-only" />
+          <AppIcon v-if="form.categoryIds.includes(c.id)" name="lucide:check" :size="14" />
+          {{ categoryLabel(c) }}
+        </label>
+        <button type="button" class="chip add" :aria-expanded="addingCategory" @click="toggleAddCategory">
+          <AppIcon :name="addingCategory ? 'lucide:x' : 'lucide:plus'" :size="14" />{{ addingCategory ? $t('common.cancel') : $t('categories.new') }}
         </button>
       </div>
       <Transition :css="false" @enter="onEnter" @leave="onLeave">
