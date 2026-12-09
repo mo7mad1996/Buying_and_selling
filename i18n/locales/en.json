@@ -4,16 +4,18 @@
     "invalidTitle": "Branch is not configured",
     "invalidBody": "The BRANCH value in the .env file is not valid. Use lowercase letters, numbers and dashes.",
     "notFoundTitle": "Business not found",
-    "notFoundBody": "No business is registered for this dashboard. Contact TrueEmit to check your setup.",
+    "notFoundBody": "No business is registered for this dashboard. Contact TRUEEMIT to check your setup.",
     "errorTitle": "Can't reach the server",
-    "errorBody": "We couldn't load the business details. Check your connection and try again."
+    "errorBody": "We couldn't load the business details. Check your connection and try again.",
+    "contact": "Contact TRUEEMIT",
+    "reload": "Reload"
   },
   "expired": {
     "badge": "Subscription ended",
     "title": "Your subscription has expired",
-    "body": "Access to the {name} dashboard is paused. Ask TrueEmit to renew the subscription and everything will be available again right away. No data is lost.",
+    "body": "Access to the {name} dashboard is paused. Ask TRUEEMIT to renew the subscription and everything will be available again right away. No data is lost.",
     "endedOn": "Ended on",
-    "contact": "Contact TrueEmit to renew"
+    "contact": "Contact TRUEEMIT to renew"
   },
   "common": {
     "save": "Save",
@@ -69,7 +71,8 @@
     "purchases": "Purchases",
     "users": "Users",
     "settings": "Settings",
-    "quotes": "Quotations"
+    "quotes": "Quotations",
+    "categories": "Categories"
   },
   "perms": {
     "pharmacy_edit": "Edit business details",
@@ -95,7 +98,6 @@
     "logout": "Sign out",
     "invalid": "Wrong username or password.",
     "inactive": "This account is disabled. Ask an administrator.",
-    "demo": "Demo account:",
     "welcomeBack": "Welcome back",
     "eyebrow": "Business dashboard",
     "tagline": "Sales, stock, suppliers and your team in one calm place. Sign in to pick up where you left off.",
@@ -112,7 +114,7 @@
     "recentSales": "Recent sales",
     "lowStock": "Low stock",
     "allStocked": "Everything is well stocked.",
-    "renewNow": "Contact TrueEmit to renew",
+    "renewNow": "Contact TRUEEMIT to renew",
     "dismiss": "Hide until tomorrow"
   },
   "settings": {
@@ -133,7 +135,7 @@
     "dark": "Dark",
     "language": "Language",
     "pharmacy": "Business details",
-    "pharmacyHint": "Shown on invoices and across TrueEmit. Saved directly to TrueEmit.",
+    "pharmacyHint": "Shown on invoices and across TRUEEMIT. Saved directly to TRUEEMIT.",
     "uploadLogo": "Upload logo",
     "uploading": "Uploading…",
     "uploadFailed": "Logo upload failed. Try again.",
@@ -245,7 +247,8 @@
       "out": "Out of stock"
     },
     "filterLow": "Running low",
-    "filterOut": "Out of stock"
+    "filterOut": "Out of stock",
+    "category": "Category"
   },
   "suppliers": {
     "title": "Suppliers",
@@ -455,5 +458,42 @@
     "saleTitle": "Sales invoice",
     "purchaseTitle": "Purchase invoice",
     "purchaseReturnTitle": "Purchase return"
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Group products into categories for faster search and stocktaking",
+    "new": "New category",
+    "edit": "Edit category",
+    "name": "Category name",
+    "description": "Description",
+    "general": "General",
+    "default": "Default",
+    "generalHint": "Every product without a category lives here",
+    "generalLocked": "The general category is fixed: it cannot be renamed or deleted",
+    "products": "Products",
+    "stockValue": "Stock value",
+    "viewProducts": "View products",
+    "all": "All categories",
+    "count": "{n} categories",
+    "nameRequired": "Enter a category name",
+    "pick": "Pick at least one category",
+    "exists": "A category with this name already exists",
+    "confirmDeleteMove": "Delete \"{name}\"? Its {n} products will move to General."
+  },
+  "errors": {
+    "unauthorized": "Your session ended, please sign in again",
+    "forbidden": "You do not have permission for this",
+    "not-found": "Not found, it may have been deleted",
+    "invalid": "Could not save, please check the data",
+    "inactive": "This account is disabled",
+    "wrong-password": "The current password is wrong",
+    "username-taken": "This username is already taken",
+    "code-taken": "This code is used by another product",
+    "too-much": "The amount or quantity is more than allowed",
+    "insufficient": "Not enough cash in the drawer",
+    "locked": "This item cannot be changed or deleted",
+    "in-use": "Cannot delete: invoices or payments are linked to it",
+    "network": "Cannot reach the server",
+    "db-down": "The database is unavailable right now, try again shortly"
   }
 }

@@ -5,6 +5,7 @@ const { t } = useI18n()
 const route = useRoute()
 const { products, suppliers, purchases, sales } = useDb()
 const { money, num, date } = useFormat()
+const { categoriesOf, labelOf } = useCategories()
 
 const product = computed(() => products.get(String(route.params.id)))
 const supplier = computed(() => suppliers.get(product.value?.supplierId))
@@ -50,12 +51,12 @@ function remove() {
     <template v-else>
       <div class="page-head">
         <div>
-          <NuxtLink to="/products" class="text-muted mb-1.5 inline-flex items-center gap-1 text-[13px]"><AppIcon name="chevron" :size="14" class="flip-ltr" />{{ $t('nav.products') }}</NuxtLink>
+          <NuxtLink to="/products" class="text-muted mb-1.5 inline-flex items-center gap-1 text-[13px]"><AppIcon name="lucide:chevron-right" :size="14" class="flip-ltr" />{{ $t('nav.products') }}</NuxtLink>
           <h1 class="display">{{ product.name }}</h1>
         </div>
         <div class="toolbar">
-          <button class="tool" @click="open = true"><AppIcon name="edit" :size="16" />{{ $t('common.edit') }}</button>
-          <button class="tool danger" @click="remove"><AppIcon name="trash" :size="16" />{{ $t('common.delete') }}</button>
+          <button class="tool" @click="open = true"><AppIcon name="lucide:pencil" :size="16" />{{ $t('common.edit') }}</button>
+          <button class="tool danger" @click="remove"><AppIcon name="lucide:trash-2" :size="16" />{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -96,7 +97,7 @@ function remove() {
             <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
               <h2 class="card-heading text-base!">{{ $t('products.prices') }}</h2>
               <button class="tool py-1! text-[13px]" :aria-pressed="showPrices" @click="showPrices = !showPrices">
-                <AppIcon :name="showPrices ? 'lock' : 'eye'" :size="15" />{{ showPrices ? $t('products.hidePrices') : $t('products.showPrices') }}
+                <AppIcon :name="showPrices ? 'lucide:lock' : 'lucide:eye'" :size="15" />{{ showPrices ? $t('products.hidePrices') : $t('products.showPrices') }}
               </button>
             </div>
             <div class="grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
@@ -118,6 +119,8 @@ function remove() {
 
           <section class="card">
             <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 [&_dd]:m-0 [&_dt]:text-muted">
+              <dt>{{ $t('products.category') }}</dt>
+              <dd class="flex flex-wrap gap-1"><NuxtLink v-for="id in categoriesOf(product)" :key="id" :to="{ path: '/products', query: { category: id } }" class="badge">{{ labelOf(id) }}</NuxtLink></dd>
               <dt>{{ $t('products.supplier') }}</dt>
               <dd><NuxtLink v-if="supplier" :to="`/suppliers/${supplier.id}`">{{ supplier.company }}</NuxtLink><span v-else>-</span></dd>
               <dt>{{ $t('common.createdAt') }}</dt><dd>{{ product.createdAt ? date(product.createdAt) : '-' }}</dd>
@@ -146,10 +149,10 @@ function remove() {
           <ProductCode ref="codeRef" :code="product.code" :type="product.codeType" :label="product.name" :size="240" />
           <div class="mono text-center text-xs! break-all text-muted">{{ product.code }}</div>
           <div class="flex items-center gap-2 flex-wrap justify-center">
-            <button class="tool" @click="codeRef?.print()"><AppIcon name="print" :size="16" />{{ $t('common.print') }}</button>
-            <button class="tool" @click="codeRef?.download()"><AppIcon name="download" :size="16" />{{ $t('common.download') }}</button>
+            <button class="tool" @click="codeRef?.print()"><AppIcon name="lucide:printer" :size="16" />{{ $t('common.print') }}</button>
+            <button class="tool" @click="codeRef?.download()"><AppIcon name="lucide:download" :size="16" />{{ $t('common.download') }}</button>
             <button class="tool" @click="products.update(product.id, { codeType: product.codeType === 'qr' ? 'barcode' : 'qr' })">
-              <AppIcon :name="product.codeType === 'qr' ? 'barcode' : 'qr'" :size="16" />{{ product.codeType === 'qr' ? $t('products.barcode') : $t('products.qr') }}
+              <AppIcon :name="product.codeType === 'qr' ? 'lucide:barcode' : 'lucide:qr-code'" :size="16" />{{ product.codeType === 'qr' ? $t('products.barcode') : $t('products.qr') }}
             </button>
           </div>
         </aside>

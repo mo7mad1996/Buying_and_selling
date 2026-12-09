@@ -1,5 +1,5 @@
 {
-  "name": "pharmacy",
+  "name": "sales",
   "type": "module",
   "private": true,
   "scripts": {
@@ -11,18 +11,27 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@iconify-json/lucide": "^1.2.164",
+    "@iconify-json/openmoji": "^1.2.34",
+    "@nuxt/icon": "^2.6.4",
     "@nuxtjs/i18n": "^10.7.0",
     "@tailwindcss/vite": "^4.3.5",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
+    "bcryptjs": "^3.0.3",
     "gsap": "^3.15.1",
     "html2pdf.js": "^0.14.0",
     "jsbarcode": "^3.12.3",
+    "mongoose": "^9.13.2",
     "nuxt": "^4.6.4",
     "qr-code-styling": "^1.9.2",
     "selfsigned": "^5.5.0",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.45",
-    "vue-router": "^5.4.0"
+    "vue-router": "^5.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
   }
 }

@@ -41,8 +41,8 @@ const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
         <p>{{ $t('purchases.subtitle') }}</p>
       </div>
       <div class="toolbar">
-        <NuxtLink :to="{ path: '/purchases/new', query: { type: 'return', supplier: supplierFilter || undefined } }" class="tool"><AppIcon name="undo" :size="16" />{{ $t('purchases.newReturn') }}</NuxtLink>
-        <NuxtLink :to="{ path: '/purchases/new', query: { supplier: supplierFilter || undefined } }" class="btn"><AppIcon name="plus" :size="16" />{{ $t('purchases.new') }}</NuxtLink>
+        <NuxtLink :to="{ path: '/purchases/new', query: { type: 'return', supplier: supplierFilter || undefined } }" class="tool"><AppIcon name="lucide:undo-2" :size="16" />{{ $t('purchases.newReturn') }}</NuxtLink>
+        <NuxtLink :to="{ path: '/purchases/new', query: { supplier: supplierFilter || undefined } }" class="btn"><AppIcon name="lucide:plus" :size="16" />{{ $t('purchases.new') }}</NuxtLink>
       </div>
     </div>
 
@@ -82,9 +82,9 @@ const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
             <td class="tabular-nums">{{ money(inv.paid) }}</td>
             <td>
               <div class="row-actions">
-                <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="printPurchase(inv)"><AppIcon name="print" :size="16" /></button>
-                <NuxtLink :to="`/purchases/${inv.id}`" class="icon-btn" :aria-label="$t('common.edit')"><AppIcon name="edit" :size="16" /></NuxtLink>
-                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(inv)"><AppIcon name="trash" :size="16" /></button>
+                <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="printPurchase(inv)"><AppIcon name="lucide:printer" :size="16" /></button>
+                <NuxtLink :to="`/purchases/${inv.id}`" class="icon-btn" :aria-label="$t('common.edit')"><AppIcon name="lucide:pencil" :size="16" /></NuxtLink>
+                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(inv)"><AppIcon name="lucide:trash-2" :size="16" /></button>
               </div>
             </td>
           </tr>

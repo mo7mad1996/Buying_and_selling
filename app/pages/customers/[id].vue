@@ -56,9 +56,9 @@ function togglePay() {
     })
 }
 
-function submitPay() {
+async function submitPay() {
   if (!customer.value || !can('customers_pay')) return
-  const res = payCustomer({ customerId: customer.value.id, amount: pay.amount ?? 0, userId: user.value!.id, note: pay.note.trim() || undefined })
+  const res = await payCustomer({ customerId: customer.value.id, amount: pay.amount ?? 0, userId: user.value!.id, note: pay.note.trim() || undefined })
   if (res === 'too-much') return (payError.value = t('customers.payTooMuch', { n: money(stats.value?.balance ?? 0) }))
   if (res !== 'ok') return (payError.value = t('users.moveInvalid'))
   payOk.value = t('customers.payDone', { n: money(pay.amount ?? 0) })
@@ -77,7 +77,7 @@ function submitPay() {
       <div class="page-head">
         <div>
           <NuxtLink to="/customers" class="mb-1.5 inline-flex items-center gap-1 text-[13px] text-muted">
-            <AppIcon name="chevron" :size="14" class="flip-ltr" />{{ $t('nav.customers') }}
+            <AppIcon name="lucide:chevron-right" :size="14" class="flip-ltr" />{{ $t('nav.customers') }}
           </NuxtLink>
           <h1 class="display">{{ name }}</h1>
           <p class="flex flex-wrap items-center gap-x-3">
@@ -87,7 +87,7 @@ function submitPay() {
         </div>
         <button v-if="!isWalkIn" class="tool" :disabled="exporting" @click="onExport">
           <span v-if="exporting" class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
-          <AppIcon v-else name="download" :size="16" />
+          <AppIcon v-else name="lucide:download" :size="16" />
           {{ exporting ? $t('customers.exporting') : $t('customers.exportPdf') }}
         </button>
       </div>
@@ -109,7 +109,7 @@ function submitPay() {
             </div>
           </div>
           <button v-if="can('customers_pay')" class="btn" :disabled="stats.balance <= 0" :aria-expanded="paying" @click="togglePay">
-            <AppIcon :name="paying ? 'x' : 'wallet'" :size="16" />{{ paying ? $t('common.cancel') : $t('customers.pay') }}
+            <AppIcon :name="paying ? 'lucide:x' : 'lucide:wallet'" :size="16" />{{ paying ? $t('common.cancel') : $t('customers.pay') }}
           </button>
         </div>
 
@@ -169,9 +169,9 @@ function submitPay() {
               <td>
                 <div class="row-actions">
                   <NuxtLink v-if="can('sales_view')" :to="`/sales/${s.id}`" class="icon-btn" :title="$t('sales.openInvoice')" :aria-label="$t('sales.openInvoice')">
-                    <AppIcon name="eye" :size="16" />
+                    <AppIcon name="lucide:eye" :size="16" />
                   </NuxtLink>
-                  <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="printReceipt(s)"><AppIcon name="print" :size="16" /></button>
+                  <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="printReceipt(s)"><AppIcon name="lucide:printer" :size="16" /></button>
                 </div>
               </td>
             </tr>

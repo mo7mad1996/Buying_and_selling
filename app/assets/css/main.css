@@ -157,7 +157,7 @@
   .segmented button {
     @apply whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] leading-[13px] font-medium text-muted;
   }
-  .segmented button.on { @apply bg-canvas text-ink shadow-pill; }
+  .segmented button.on { @apply bg-btn text-btn-fg shadow-pill; }
 
   .table-wrap { @apply overflow-x-auto rounded-xl border border-line bg-card; }
   .data-table { @apply w-full border-collapse; }

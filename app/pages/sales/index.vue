@@ -38,7 +38,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
         <h1 class="display">{{ $t('sales.title') }}</h1>
         <p>{{ $t('sales.subtitle') }}</p>
       </div>
-      <NuxtLink v-if="can('sales_create')" to="/sales/new" class="btn"><AppIcon name="plus" :size="16" />{{ $t('nav.salesNew') }}</NuxtLink>
+      <NuxtLink v-if="can('sales_create')" to="/sales/new" class="btn"><AppIcon name="lucide:plus" :size="16" />{{ $t('nav.salesNew') }}</NuxtLink>
     </div>
 
     <div class="toolbar">
@@ -77,8 +77,8 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
             </td>
             <td>
               <div class="row-actions">
-                <NuxtLink :to="`/sales/${s.id}`" class="icon-btn" :title="$t('sales.openInvoice')" :aria-label="$t('sales.openInvoice')"><AppIcon name="eye" :size="16" /></NuxtLink>
-                <NuxtLink v-if="can('returns_manage')" :to="{ path: '/sales/returns', query: { sale: s.id } }" class="icon-btn" :aria-label="$t('sales.returnBtn')"><AppIcon name="undo" :size="16" /></NuxtLink>
+                <NuxtLink :to="`/sales/${s.id}`" class="icon-btn" :title="$t('sales.openInvoice')" :aria-label="$t('sales.openInvoice')"><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
+                <NuxtLink v-if="can('returns_manage')" :to="{ path: '/sales/returns', query: { sale: s.id } }" class="icon-btn" :aria-label="$t('sales.returnBtn')"><AppIcon name="lucide:undo-2" :size="16" /></NuxtLink>
               </div>
             </td>
           </tr>

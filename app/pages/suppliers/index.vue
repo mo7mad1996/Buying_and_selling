@@ -46,7 +46,7 @@ function remove(s: Supplier) {
         <h1 class="display">{{ $t('suppliers.title') }}</h1>
         <p>{{ $t('suppliers.subtitle') }}</p>
       </div>
-      <button class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('suppliers.new') }}</button>
+      <button class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('suppliers.new') }}</button>
     </div>
 
     <div class="toolbar">
@@ -76,9 +76,9 @@ function remove(s: Supplier) {
             <td class="tabular-nums"><strong :class="s.stats.balance > 0 ? 'text-danger' : ''">{{ money(s.stats.balance) }}</strong></td>
             <td>
               <div class="row-actions">
-                <NuxtLink :to="`/suppliers/${s.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="eye" :size="16" /></NuxtLink>
-                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(s)"><AppIcon name="edit" :size="16" /></button>
-                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(s)"><AppIcon name="trash" :size="16" /></button>
+                <NuxtLink :to="`/suppliers/${s.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
+                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(s)"><AppIcon name="lucide:pencil" :size="16" /></button>
+                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(s)"><AppIcon name="lucide:trash-2" :size="16" /></button>
               </div>
             </td>
           </tr>

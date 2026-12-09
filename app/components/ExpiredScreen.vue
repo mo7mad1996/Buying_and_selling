@@ -14,7 +14,7 @@ const logoOk = ref(true);
         <button :class="{ on: locale === 'en' }" @click="setLocale('en')">EN</button>
       </div>
       <button class="icon-btn" :aria-label="$t('settings.theme')" @click="toggle">
-        <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
+        <AppIcon :name="theme === 'dark' ? 'lucide:sun' : 'lucide:moon'" />
       </button>
     </div>
 
@@ -26,7 +26,7 @@ const logoOk = ref(true);
         class="size-16 rounded-xl object-cover shadow-float"
         @error="logoOk = false"
       />
-      <span class="badge red"><AppIcon name="lock" :size="13" />{{ $t("expired.badge") }}</span>
+      <span class="badge red"><AppIcon name="lucide:lock" :size="13" />{{ $t("expired.badge") }}</span>
       <h1 class="display text-[40px] leading-[1.3] tracking-[-1.2px] rtl:tracking-normal">
         {{ $t("expired.title") }}
       </h1>

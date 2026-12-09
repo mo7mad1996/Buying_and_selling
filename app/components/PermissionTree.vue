@@ -59,7 +59,7 @@ const tick = 'relative before:absolute before:-start-4 before:top-1/2 before:w-3
     </label>
     <span v-else class="flex-1 text-xs text-muted tabular-nums">{{ $t('roles.grantedCount', { n: countIn(ALL_PERMISSIONS), total: ALL_PERMISSIONS.length }) }}</span>
     <button type="button" class="tool py-1! text-xs" @click="setAll(!allCollapsed)">
-      <AppIcon name="chevron" :size="13" class="transition-transform" :class="allCollapsed ? 'rtl:-scale-x-100' : 'rotate-90 rtl:-rotate-90'" />
+      <AppIcon name="lucide:chevron-right" :size="13" class="transition-transform" :class="allCollapsed ? 'rtl:-scale-x-100' : 'rotate-90 rtl:-rotate-90'" />
       {{ allCollapsed ? $t('roles.expandAll') : $t('roles.collapseAll') }}
     </button>
     </div>
@@ -74,7 +74,7 @@ const tick = 'relative before:absolute before:-start-4 before:top-1/2 before:w-3
             :aria-label="$t(g.label)"
             @click="collapsed[g.key] = !collapsed[g.key]"
           >
-            <AppIcon name="chevron" :size="14" class="transition-transform duration-200 rtl:-scale-x-100" :class="{ 'rotate-90 rtl:-rotate-90': !collapsed[g.key] }" />
+            <AppIcon name="lucide:chevron-right" :size="14" class="transition-transform duration-200 rtl:-scale-x-100" :class="{ 'rotate-90 rtl:-rotate-90': !collapsed[g.key] }" />
           </button>
           <label class="check flex-1 gap-2 font-medium" :class="{ 'cursor-default!': readonly }">
             <input

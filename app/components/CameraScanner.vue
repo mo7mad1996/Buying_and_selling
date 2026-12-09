@@ -144,13 +144,13 @@ const lanUrl = computed(() => String(useRuntimeConfig().public.lanUrl || ''))
           <div class="text-xs text-white/70">{{ $t('scan.hint') }}</div>
         </div>
         <button type="button" class="grid size-10 place-items-center rounded-full bg-white/15 backdrop-blur" :aria-label="$t('common.close')" @click="close">
-          <AppIcon name="x" :size="20" />
+          <AppIcon name="lucide:x" :size="20" />
         </button>
       </div>
 
       <!-- Problems -->
       <div v-if="!['scanning', 'starting'].includes(state)" class="relative m-auto max-w-sm px-6 text-center">
-        <span class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-white/10"><AppIcon name="camera" :size="26" /></span>
+        <span class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-white/10"><AppIcon name="lucide:camera" :size="26" /></span>
         <p class="m-0 text-[15px] leading-relaxed">{{ $t(`scan.${state}`) }}</p>
         <a v-if="state === 'insecure' && lanUrl" :href="lanUrl" class="mt-4 inline-block font-mono text-sm text-[#8fbcff]">{{ lanUrl }}</a>
         <button type="button" class="btn mt-6 bg-white! text-black!" @click="close">{{ $t('common.close') }}</button>

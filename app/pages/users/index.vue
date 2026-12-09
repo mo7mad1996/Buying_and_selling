@@ -60,7 +60,7 @@ async function copyCredentials() {
   copied.value = true
 }
 
-function save() {
+async function save() {
   const username = form.username.trim()
   if (users.items.value.some((u) => u.id !== editing.value?.id && u.username.toLowerCase() === username.toLowerCase()))
     return (error.value = 'settings.usernameTaken')
@@ -68,9 +68,10 @@ function save() {
   if (editing.value?.id === me.value?.id && !form.active) return (error.value = 'users.cannotDisableSelf')
   if (editing.value?.id === me.value?.id && !form.permissions.includes('users_manage')) return (error.value = 'roles.keepOwnAccess')
   const data = { name: form.name.trim(), username, roleId: editing.value?.roleId ?? '', permissions: [...form.permissions], active: form.active, treasury: +form.treasury || 0 }
-  if (editing.value) users.update(editing.value.id, form.password ? { ...data, password: form.password } : data)
-  else {
-    users.create({ ...data, password: form.password })
+  if (editing.value) {
+    if (!(await users.update(editing.value.id, form.password ? { ...data, password: form.password } : data))) return
+  } else {
+    if (!(await users.create({ ...data, password: form.password }))) return
     copied.value = false
     created.value = { name: data.name, username, password: form.password }
   }
@@ -115,10 +116,10 @@ function startMove(type: MoveType) {
   nextTick(() => amountInput.value?.focus())
 }
 
-function submitMove() {
+async function submitMove() {
   if (!viewing.value || !moveType.value) return
   const receiving = moveType.value === 'receive'
-  const res = moveTreasury({
+  const res = await moveTreasury({
     type: moveType.value,
     fromUserId: receiving ? viewing.value.id : me.value!.id,
     toUserId: receiving ? me.value!.id : viewing.value.id,
@@ -142,7 +143,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
         <p>{{ $t('users.subtitle') }}</p>
       </div>
       <div class="toolbar">
-        <button class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('users.new') }}</button>
+        <button class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('users.new') }}</button>
       </div>
     </div>
 
@@ -171,9 +172,9 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
             <td><span class="badge" :class="u.active ? 'green' : 'red'">{{ u.active ? $t('users.active') : $t('users.inactive') }}</span></td>
             <td>
               <div class="row-actions">
-                <button class="icon-btn" :aria-label="$t('common.view')" @click="view(u)"><AppIcon name="eye" :size="16" /></button>
-                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(u)"><AppIcon name="edit" :size="16" /></button>
-                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(u)"><AppIcon name="trash" :size="16" /></button>
+                <button class="icon-btn" :aria-label="$t('common.view')" @click="view(u)"><AppIcon name="lucide:eye" :size="16" /></button>
+                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(u)"><AppIcon name="lucide:pencil" :size="16" /></button>
+                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(u)"><AppIcon name="lucide:trash-2" :size="16" /></button>
               </div>
             </td>
           </tr>
@@ -189,7 +190,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
         <!-- Login credentials -->
         <fieldset class="full m-0 grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2">
           <legend class="flex items-center gap-1.5 px-1 text-[13px] font-semibold">
-            <AppIcon name="lock" :size="14" />{{ $t('users.credentials') }}
+            <AppIcon name="lucide:lock" :size="14" />{{ $t('users.credentials') }}
           </legend>
           <label class="field sm:col-span-2">
             <span>{{ $t('auth.username') }}</span>
@@ -223,7 +224,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
                 :aria-label="$t('users.showPassword')"
                 @click="showPassword = !showPassword"
               >
-                <AppIcon :name="showPassword ? 'lock' : 'eye'" :size="15" />
+                <AppIcon :name="showPassword ? 'lucide:lock' : 'lucide:eye'" :size="15" />
               </button>
             </div>
             <small>{{ editing ? $t('users.passwordHint') : $t('users.passwordRule') }}</small>
@@ -245,13 +246,13 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
                 :aria-label="$t('users.showPassword')"
                 @click="showPassword = !showPassword"
               >
-                <AppIcon :name="showPassword ? 'lock' : 'eye'" :size="15" />
+                <AppIcon :name="showPassword ? 'lucide:lock' : 'lucide:eye'" :size="15" />
               </button>
             </div>
           </label>
           <div class="sm:col-span-2">
             <button type="button" class="tool" @click="generatePassword">
-              <AppIcon name="refresh" :size="16" />{{ $t('users.generatePassword') }}
+              <AppIcon name="lucide:refresh-cw" :size="16" />{{ $t('users.generatePassword') }}
             </button>
           </div>
         </fieldset>
@@ -261,7 +262,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
         <!-- Permissions -->
         <fieldset class="full m-0 flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
           <legend class="flex items-center gap-1.5 px-1 text-[13px] font-semibold">
-            <AppIcon name="shield" :size="14" />{{ $t('roles.permissions') }}
+            <AppIcon name="lucide:shield" :size="14" />{{ $t('roles.permissions') }}
           </legend>
           <p class="m-0 text-xs text-muted">{{ $t('users.permissionsHint') }}</p>
           <div class="rounded-xl border border-line bg-card p-2">
@@ -286,7 +287,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
       </div>
       <template #footer="{ close }">
         <button class="tool" type="button" @click="copyCredentials">
-          <AppIcon name="invoice" :size="16" />{{ copied ? $t('users.copied') : $t('users.copy') }}
+          <AppIcon name="lucide:file-text" :size="16" />{{ copied ? $t('users.copied') : $t('users.copy') }}
         </button>
         <button class="btn" type="button" @click="close">{{ $t('common.close') }}</button>
       </template>
@@ -307,17 +308,17 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
           </div>
           <div v-if="!isSelf" class="flex gap-1.5">
             <button class="tool" :class="{ on: moveType === 'receive' }" :disabled="balance <= 0" @click="startMove('receive')">
-              <AppIcon name="download" :size="15" />{{ $t('users.receive') }}
+              <AppIcon name="lucide:download" :size="15" />{{ $t('users.receive') }}
             </button>
             <button class="tool" :class="{ on: moveType === 'transfer' }" :disabled="myBalance <= 0" @click="startMove('transfer')">
-              <AppIcon name="refresh" :size="15" />{{ $t('users.transfer') }}
+              <AppIcon name="lucide:refresh-cw" :size="15" />{{ $t('users.transfer') }}
             </button>
           </div>
         </div>
 
         <form v-if="moveType && !isSelf" class="flex flex-col gap-3 border-t border-line px-4 py-4" @submit.prevent="submitMove">
           <p class="m-0 flex items-center gap-2 text-[13px] text-muted">
-            <AppIcon name="wallet" :size="14" />
+            <AppIcon name="lucide:wallet" :size="14" />
             {{ moveType === 'receive' ? $t('users.receiveHint', { name: viewing.name }) : $t('users.transferHint', { name: viewing.name }) }}
           </p>
           <label class="field">
@@ -356,7 +357,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
       <!-- Permissions last, fully folded -->
       <section v-if="viewing" class="mt-5 rounded-xl border border-line p-3">
         <div class="mb-1 flex items-center gap-1.5 px-1 text-[13px] font-semibold">
-          <AppIcon name="shield" :size="14" />{{ $t('roles.permissions') }}
+          <AppIcon name="lucide:shield" :size="14" />{{ $t('roles.permissions') }}
         </div>
         <PermissionTree :model-value="userPerms(users.get(viewing.id) ?? viewing)" readonly collapsed-by-default />
       </section>

@@ -86,13 +86,13 @@ function findSale() {
 
 onMounted(() => route.query.sale && openForm(String(route.query.sale)))
 
-function save() {
+async function save() {
   const items = lines.value
     .filter((l) => (qty[l.productId] || 0) > 0)
     .map((l) => ({ productId: l.productId, qty: Math.min(qty[l.productId]!, l.qty - l.returned), price: l.price }))
   if (!items.length) return (error.value = t('returns.nothing'))
-  createSaleReturn({ saleId: saleId.value, userId: user.value!.id, items, reason: reason.value })
-  open.value = false
+  const done = await createSaleReturn({ saleId: saleId.value, items, reason: reason.value })
+  if (done) open.value = false
 }
 </script>
 
@@ -103,7 +103,7 @@ function save() {
         <h1 class="display">{{ $t('returns.title') }}</h1>
         <p>{{ $t('returns.subtitle') }}</p>
       </div>
-      <button class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('returns.new') }}</button>
+      <button class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('returns.new') }}</button>
     </div>
 
     <div class="table-wrap">
@@ -126,7 +126,7 @@ function save() {
             <td class="tabular-nums"><strong>{{ money(r.total) }}</strong></td>
             <td>
               <div class="row-actions">
-                <NuxtLink :to="`/sales/returns/${r.id}`" class="icon-btn" :title="$t('returns.open')" :aria-label="$t('returns.open')" @click.stop><AppIcon name="eye" :size="16" /></NuxtLink>
+                <NuxtLink :to="`/sales/returns/${r.id}`" class="icon-btn" :title="$t('returns.open')" :aria-label="$t('returns.open')" @click.stop><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
               </div>
             </td>
           </tr>
@@ -138,7 +138,7 @@ function save() {
     <UiModal v-model="open" :title="$t('returns.new')" width="640px">
       <form id="return-form" class="flex flex-col gap-4" @submit.prevent="save">
         <div class="flex items-center gap-2 rounded-xl border border-line bg-surface py-1.5 ps-3.5 pe-1.5">
-          <AppIcon name="qr" class="shrink-0 text-faint" />
+          <AppIcon name="lucide:qr-code" class="shrink-0 text-faint" />
           <input
             v-model="saleNumber"
             class="mono min-w-0 flex-1 border-0 bg-transparent py-1.5 leading-5 text-ink outline-none"
@@ -149,7 +149,7 @@ function save() {
             @keydown.enter.prevent="findSale"
           />
           <ScanButton @scan="(c) => { saleNumber = c; findSale() }" />
-          <button type="button" class="tool shrink-0" @click="findSale"><AppIcon name="search" :size="16" />{{ sale ? $t('common.add') : $t('common.search') }}</button>
+          <button type="button" class="tool shrink-0" @click="findSale"><AppIcon name="lucide:search" :size="16" />{{ sale ? $t('common.add') : $t('common.search') }}</button>
         </div>
 
         <!-- Several invoices sold this product: pick one -->

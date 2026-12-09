@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import type { Product } from '~/composables/useDb'
+import { GENERAL_CATEGORY_ID, type Product } from '~/composables/useDb'
 
 const props = defineProps<{ product?: Product | null }>()
 const emit = defineEmits<{ saved: [Product] }>()
@@ -20,10 +20,11 @@ function toggleAddSupplier() {
   if (addingSupplier.value) nextTick(() => companyInput.value?.focus())
 }
 
-function addSupplier() {
+async function addSupplier() {
   const company = newSupplier.company.trim()
   if (!company || !newSupplier.phone.trim()) return (supplierError.value = 'products.supplierRequired')
-  const created = suppliers.create({ company, contact: '', phone: newSupplier.phone.trim(), openingBalance: 0 })
+  const created = await suppliers.create({ company, contact: '', phone: newSupplier.phone.trim(), openingBalance: 0 })
+  if (!created) return
   form.supplierId = created.id
   Object.assign(newSupplier, { company: '', phone: '' })
   addingSupplier.value = false
@@ -33,13 +34,44 @@ const onEnter = (el: Element, done: () => void) =>
   gsap.fromTo(el, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.3, ease: 'power2.out', onComplete: done })
 const onLeave = (el: Element, done: () => void) => gsap.to(el, { height: 0, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: done })
 
-const form = reactive({ name: '', stock: 0, salePrice: 0, purchasePrice: 0, code: '', codeType: 'qr' as Product['codeType'], supplierId: '', minStock: 5 })
+/* category: general by default, with a quick "new category" inline */
+const { categoriesOf, label: categoryLabel, sorted: categoryList, categories } = useCategories()
+const addingCategory = ref(false)
+const newCategory = ref('')
+const categoryError = ref('')
+const categoryInput = ref<HTMLInputElement>()
+
+function toggleAddCategory() {
+  addingCategory.value = !addingCategory.value
+  categoryError.value = ''
+  newCategory.value = ''
+  if (addingCategory.value) nextTick(() => categoryInput.value?.focus())
+}
+async function addCategory() {
+  const name = newCategory.value.trim()
+  if (!name) return (categoryError.value = 'categories.nameRequired')
+  const existing = categories.items.value.find((c) => categoryLabel(c).toLowerCase() === name.toLowerCase())
+  const category = existing ?? (await categories.create({ name }))
+  if (!category) return
+  if (!form.categoryIds.includes(category.id)) form.categoryIds.push(category.id)
+  addingCategory.value = false
+}
+
+const form = reactive({ name: '', stock: 0, salePrice: 0, purchasePrice: 0, code: '', codeType: 'qr' as Product['codeType'], supplierId: '', categoryIds: [GENERAL_CATEGORY_ID] as string[], minStock: 5 })
 const error = ref('')
+
+// Opening "new product" from a category's page (?category=) preselects that category.
+const route = useRoute()
+const startCategory = () => {
+  const id = String(route.query.category || '')
+  return [categories.get(id) ? id : GENERAL_CATEGORY_ID]
+}
 
 watch(
   () => props.product,
   (p) => {
-    Object.assign(form, p ? { ...p, supplierId: p.supplierId ?? '', minStock: p.minStock ?? 5 } : { name: '', stock: 0, salePrice: 0, purchasePrice: 0, code: generateProductCode(), codeType: 'qr', supplierId: '', minStock: 5 })
+    Object.assign(form, p ? { ...p, supplierId: p.supplierId ?? '', categoryIds: categoriesOf(p), minStock: p.minStock ?? 5 } : { name: '', stock: 0, salePrice: 0, purchasePrice: 0, code: generateProductCode(), codeType: 'qr', supplierId: '', categoryIds: startCategory(), minStock: 5 })
+    addingCategory.value = false
     error.value = ''
   },
   { immediate: true },
@@ -51,27 +83,59 @@ function regenerate() {
   form.code = code
 }
 
-function save() {
+const saving = ref(false)
+async function save() {
+  if (saving.value) return
   const code = form.code.trim()
   if (products.items.value.some((p) => p.id !== props.product?.id && p.code === code)) return (error.value = 'products.codeExists')
+  if (!form.categoryIds.length) return (error.value = 'categories.pick')
   const data = {
     ...form,
     code,
     name: form.name.trim(),
-    supplierId: form.supplierId || undefined,
+    supplierId: form.supplierId,
     stock: Math.max(0, Math.floor(form.stock || 0)),
     minStock: Math.max(0, Math.floor(form.minStock || 0)),
     salePrice: Math.max(0, form.salePrice || 0),
     purchasePrice: Math.max(0, form.purchasePrice || 0),
   }
-  const saved = props.product ? products.update(props.product.id, data)! : products.create(data)
-  emit('saved', saved)
+  saving.value = true
+  const saved = props.product ? await products.update(props.product.id, data) : await products.create(data)
+  saving.value = false
+  if (saved) emit('saved', saved)
 }
 </script>
 
 <template>
   <form id="product-form" class="form-grid" @submit.prevent="save">
     <label class="field full"><span>{{ $t('products.name') }}</span><input v-model="form.name" class="input" required /></label>
+    <div class="field full">
+      <span class="text-[13px] font-medium text-ink-2">{{ $t('products.category') }}</span>
+      <div class="flex items-start gap-2">
+        <div class="flex min-w-0 flex-1 flex-wrap gap-2" role="group" :aria-label="$t('products.category')">
+          <label v-for="c in categoryList" :key="c.id" class="badge cursor-pointer gap-1.5">
+            <input v-model="form.categoryIds" type="checkbox" :value="c.id" />{{ categoryLabel(c) }}
+          </label>
+        </div>
+        <button type="button" class="tool shrink-0" :aria-expanded="addingCategory" @click="toggleAddCategory">
+          <AppIcon :name="addingCategory ? 'lucide:x' : 'lucide:plus'" :size="16" />{{ addingCategory ? $t('common.cancel') : $t('categories.new') }}
+        </button>
+      </div>
+      <Transition :css="false" @enter="onEnter" @leave="onLeave">
+        <div v-if="addingCategory" class="overflow-hidden">
+          <div class="mt-2 flex flex-col gap-2 rounded-xl border border-line bg-surface p-3">
+            <div class="flex items-end gap-2">
+              <label class="field min-w-0 flex-1">
+                <span>{{ $t('categories.name') }}</span>
+                <input ref="categoryInput" v-model="newCategory" class="input" @keydown.enter.prevent="addCategory" />
+              </label>
+              <button type="button" class="btn" @click="addCategory">{{ $t('common.add') }}</button>
+            </div>
+            <p v-if="categoryError" class="error-box m-0">{{ $t(categoryError) }}</p>
+          </div>
+        </div>
+      </Transition>
+    </div>
     <label class="field"><span>{{ $t('products.purchasePrice') }}</span><input v-model.number="form.purchasePrice" class="input tabular-nums" type="number" min="0" step="0.01" required /></label>
     <label class="field"><span>{{ $t('products.salePrice') }}</span><input v-model.number="form.salePrice" class="input tabular-nums" type="number" min="0" step="0.01" required /></label>
     <label class="field"><span>{{ $t('products.stock') }}</span><input v-model.number="form.stock" class="input tabular-nums" type="number" min="0" step="1" required /></label>
@@ -90,7 +154,7 @@ function save() {
           :aria-expanded="addingSupplier"
           @click="toggleAddSupplier"
         >
-          <AppIcon :name="addingSupplier ? 'x' : 'plus'" :size="16" />{{ addingSupplier ? $t('common.cancel') : $t('suppliers.new') }}
+          <AppIcon :name="addingSupplier ? 'lucide:x' : 'lucide:plus'" :size="16" />{{ addingSupplier ? $t('common.cancel') : $t('suppliers.new') }}
         </button>
       </div>
 
@@ -120,7 +184,7 @@ function save() {
           <button type="button" :class="{ on: form.codeType === 'barcode' }" @click="form.codeType = 'barcode'">{{ $t('products.barcode') }}</button>
         </div>
         <input v-model="form.code" class="input mono min-w-55 flex-1" required pattern="[A-Za-z0-9\-]+" />
-        <button type="button" class="tool" @click="regenerate"><AppIcon name="refresh" :size="16" />{{ $t('products.generate') }}</button>
+        <button type="button" class="tool" @click="regenerate"><AppIcon name="lucide:refresh-cw" :size="16" />{{ $t('products.generate') }}</button>
       </div>
     </div>
     <div class="full flex justify-center rounded-xl bg-board p-4">

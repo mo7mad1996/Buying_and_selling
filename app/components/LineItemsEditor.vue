@@ -62,7 +62,7 @@ const total = computed(() => items.value.reduce((s, l) => s + l.qty * l.price, 0
   <div class="flex flex-col gap-3">
     <div class="overflow-hidden rounded-xl border border-line bg-surface transition focus-within:border-accent/50 focus-within:ring-3 focus-within:ring-accent/15">
       <div class="flex items-center gap-2 py-1.5 ps-3.5 pe-1.5">
-        <AppIcon name="search" class="shrink-0 text-faint" />
+        <AppIcon name="lucide:search" class="shrink-0 text-faint" />
         <input
           v-model="code"
           class="min-w-0 flex-1 border-0 bg-transparent py-1.5 leading-5 text-ink outline-none placeholder:text-faint"
@@ -121,14 +121,14 @@ const total = computed(() => items.value.reduce((s, l) => s + l.qty * l.price, 0
             <td><input class="input tabular-nums" type="number" min="1" step="1" :value="l.qty" required @input="patch(i, 'qty', +($event.target as HTMLInputElement).value)" /></td>
             <td><input class="input tabular-nums" type="number" min="0" step="0.01" :value="l.price" required @input="patch(i, 'price', +($event.target as HTMLInputElement).value)" /></td>
             <td class="tabular-nums">{{ money(l.qty * l.price) }}</td>
-            <td><button type="button" class="icon-btn danger" :aria-label="$t('common.remove')" @click="drop(i)"><AppIcon name="trash" :size="16" /></button></td>
+            <td><button type="button" class="icon-btn danger" :aria-label="$t('common.remove')" @click="drop(i)"><AppIcon name="lucide:trash-2" :size="16" /></button></td>
           </tr>
           <tr v-if="!items.length"><td colspan="5" class="empty-row">{{ $t('purchases.noItems') }}</td></tr>
         </tbody>
       </table>
     </div>
     <div class="flex items-center gap-2 justify-between">
-      <button type="button" class="tool" @click="add"><AppIcon name="plus" :size="16" />{{ $t('purchases.addItem') }}</button>
+      <button type="button" class="tool" @click="add"><AppIcon name="lucide:plus" :size="16" />{{ $t('purchases.addItem') }}</button>
       <strong class="tabular-nums">{{ $t('common.total') }}: {{ money(total) }}</strong>
     </div>
   </div>

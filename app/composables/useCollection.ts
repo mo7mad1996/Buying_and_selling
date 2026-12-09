@@ -1,68 +1,63 @@
-/**
- * Tiny browser-persisted collection. Stands in for the real API until it exists:
- * swap the body of these functions for $fetch calls and the pages keep working.
- */
-export interface Entity {
-  id: string
-  createdAt?: string
-  updatedAt?: string
+import type { Changes, CollectionName, Collections } from '#shared/models'
+
+export type { Entity } from '#shared/models'
+
+/** Local, reactive copy of one API collection. Shared by every component through useState. */
+const stateOf = <K extends CollectionName>(name: K) => useState<Collections[K][]>(`col:${name}`, () => [])
+
+/** Replaces whole collections (after sign-in, or a refresh). */
+export function setCollections(data: Partial<{ [K in CollectionName]: Collections[K][] }>) {
+  for (const [name, list] of Object.entries(data)) stateOf(name as CollectionName).value = list as never
 }
 
-const PREFIX = 'te:'
+/** Empties every local copy (on sign-out), so the next user never sees the previous one's data. */
+export function clearCollections() {
+  const states = useNuxtApp().payload.state
+  for (const key of Object.keys(states)) if (key.includes('col:')) states[key] = []
+}
 
-function read<T>(storageKey: string, seed: () => T[]): T[] {
+/** Merges a write's result into the local copies: changed records are replaced, new ones go first. */
+export function applyChanges(changes?: Changes) {
+  for (const [name, docs] of Object.entries(changes?.upserted ?? {})) {
+    const state = stateOf(name as CollectionName)
+    const fresh = new Map((docs as { id: string }[]).map((d) => [d.id, d]))
+    const kept = state.value.map((i) => fresh.get(i.id) ?? i)
+    const added = [...fresh.values()].filter((d) => !state.value.some((i) => i.id === d.id))
+    state.value = [...added, ...kept] as never
+  }
+  for (const [name, ids] of Object.entries(changes?.removed ?? {})) {
+    const state = stateOf(name as CollectionName)
+    const gone = new Set(ids)
+    state.value = state.value.filter((i) => !gone.has(i.id)) as never
+  }
+}
+
+/** Runs a write against the API and merges the result. Failures show a toast and resolve to null. */
+export async function mutate<T>(request: () => Promise<Mutation<T>>, { quiet = false } = {}): Promise<T | null> {
   try {
-    const raw = localStorage.getItem(storageKey)
-    if (raw) return JSON.parse(raw)
-  } catch {}
-  const data = seed()
-  localStorage.setItem(storageKey, JSON.stringify(data))
-  return data
+    const res = await request()
+    applyChanges(res.changes)
+    return res.data
+  } catch (err) {
+    if (!quiet) useNotify().apiError(err)
+    return null
+  }
 }
 
-export function uid() {
-  // randomUUID only exists on https/localhost; phones on the LAN open the app over plain http.
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  const b = crypto.getRandomValues(new Uint8Array(16))
-  b[6] = (b[6]! & 0x0f) | 0x40 // version 4
-  b[8] = (b[8]! & 0x3f) | 0x80 // variant
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
-}
+/**
+ * One collection: read synchronously from the local copy, write through the API.
+ * Writes resolve to the saved record, or null if the server refused (a toast explains why).
+ */
+export function useCollection<K extends CollectionName>(name: K) {
+  type T = Collections[K]
+  const items = stateOf(name)
+  const get = (id?: string | null) => (id ? items.value.find((i) => i.id === id) : undefined)
 
-export function useCollection<T extends Entity>(key: string, seed: () => T[] = () => []) {
-  // Resolved now, while the Nuxt context is available; persist() runs later from event handlers.
-  const storageKey = `${PREFIX}${useRuntimeConfig().public.branch || 'default'}:${key}`
-  const items = useState<T[]>(`col:${key}`, () => read(storageKey, seed))
+  const create = (data: Partial<T> & Record<string, unknown>) =>
+    mutate<T>(() => api(`/${name}`, { method: 'POST', body: data }))
+  const update = (id: string, patch: Partial<T> & Record<string, unknown>) =>
+    mutate<T>(() => api(`/${name}/${id}`, { method: 'PATCH', body: patch }))
+  const remove = async (id: string) => !!(await mutate(() => api<Mutation<{ id: string }>>(`/${name}/${id}`, { method: 'DELETE' })))
 
-  const persist = () => localStorage.setItem(storageKey, JSON.stringify(items.value))
-
-  const get = (id?: string | null) => items.value.find((i) => i.id === id)
-
-  function create(data: Omit<T, 'id' | 'createdAt' | 'updatedAt'> & Partial<Entity>): T {
-    const stamp = new Date().toISOString()
-    const item = { ...data, id: data.id ?? uid(), createdAt: stamp, updatedAt: stamp } as T
-    items.value = [item, ...items.value]
-    persist()
-    return item
-  }
-
-  function update(id: string, patch: Partial<T>): T | undefined {
-    let updated: T | undefined
-    items.value = items.value.map((i) => (i.id === id ? (updated = { ...i, ...patch, id, updatedAt: new Date().toISOString() }) : i))
-    persist()
-    return updated
-  }
-
-  function remove(id: string) {
-    items.value = items.value.filter((i) => i.id !== id)
-    persist()
-  }
-
-  /** Next sequential number for invoice-like records. */
-  function nextNumber(field: keyof T = 'number' as keyof T) {
-    return items.value.reduce((max, i) => Math.max(max, Number(i[field]) || 0), 0) + 1
-  }
-
-  return { items, get, create, update, remove, nextNumber }
+  return { items, get, create, update, remove }
 }

@@ -63,7 +63,7 @@ function remove(c: Customer) {
         <h1 class="display">{{ $t('customers.title') }}</h1>
         <p>{{ $t('customers.subtitle') }}</p>
       </div>
-      <button v-if="can('customers_create')" class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('customers.new') }}</button>
+      <button v-if="can('customers_create')" class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('customers.new') }}</button>
     </div>
 
     <div class="toolbar">
@@ -97,10 +97,10 @@ function remove(c: Customer) {
             </td>
             <td>
               <div class="row-actions">
-                <NuxtLink :to="`/customers/${c.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="eye" :size="16" /></NuxtLink>
+                <NuxtLink :to="`/customers/${c.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
                 <template v-if="!c.system && can('customers_edit')">
-                  <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(c)"><AppIcon name="edit" :size="16" /></button>
-                  <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(c)"><AppIcon name="trash" :size="16" /></button>
+                  <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(c)"><AppIcon name="lucide:pencil" :size="16" /></button>
+                  <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(c)"><AppIcon name="lucide:trash-2" :size="16" /></button>
                 </template>
               </div>
             </td>

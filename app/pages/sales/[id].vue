@@ -29,14 +29,14 @@ const isCredit = computed(() => sale.value?.paymentMethod === 'credit')
       <div class="page-head">
         <div>
           <NuxtLink to="/sales" class="mb-1.5 inline-flex items-center gap-1 text-[13px] text-muted">
-            <AppIcon name="chevron" :size="14" class="flip-ltr" />{{ $t('nav.sales') }}
+            <AppIcon name="lucide:chevron-right" :size="14" class="flip-ltr" />{{ $t('nav.sales') }}
           </NuxtLink>
           <h1 class="display">{{ $t('sales.invoice') }} <span class="mono text-[0.7em]!">#{{ sale.number }}</span></h1>
           <p>{{ dateTime(sale.date) }}</p>
         </div>
         <div class="toolbar">
           <NuxtLink v-if="can('returns_manage')" :to="{ path: '/sales/returns', query: { sale: sale.id } }" class="tool">
-            <AppIcon name="undo" :size="16" />{{ $t('sales.returnBtn') }}
+            <AppIcon name="lucide:undo-2" :size="16" />{{ $t('sales.returnBtn') }}
           </NuxtLink>
           <PrintButton @print="(p) => printReceipt(sale!, undefined, p)" />
         </div>

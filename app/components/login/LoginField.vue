@@ -30,7 +30,7 @@ const inputType = computed(() => (props.type === 'password' && reveal.value ? 't
         :aria-pressed="reveal"
         @click="reveal = !reveal"
       >
-        <AppIcon :name="reveal ? 'lock' : 'eye'" :size="15" />
+        <AppIcon :name="reveal ? 'lucide:lock' : 'lucide:eye'" :size="15" />
       </button>
     </div>
     <label

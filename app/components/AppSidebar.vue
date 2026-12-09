@@ -88,7 +88,7 @@ const logoOk = ref(true);
           class="mb-px flex items-center gap-2.5 rounded-md border px-2.5 py-1.5 font-[450] hover:no-underline"
           :class="
             activeTo === item.to
-              ? 'border-line bg-canvas text-ink shadow-pill [&_svg]:text-accent'
+              ? 'border-transparent bg-btn text-btn-fg shadow-pill'
               : 'border-transparent text-ink-2 hover:bg-board hover:text-ink'
           "
         >

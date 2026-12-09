@@ -31,13 +31,13 @@ const siblings = computed(() => saleReturns.items.value.filter((r) => r.saleId =
       <div class="page-head">
         <div>
           <NuxtLink to="/sales/returns" class="mb-1.5 inline-flex items-center gap-1 text-[13px] text-muted">
-            <AppIcon name="chevron" :size="14" class="flip-ltr" />{{ $t('nav.returns') }}
+            <AppIcon name="lucide:chevron-right" :size="14" class="flip-ltr" />{{ $t('nav.returns') }}
           </NuxtLink>
           <h1 class="display">{{ $t('returns.single') }} <span class="mono text-[0.7em]!">#{{ ret.number }}</span></h1>
           <p>{{ dateTime(ret.date) }}</p>
         </div>
         <NuxtLink v-if="sale && can('sales_view')" :to="`/sales/${sale.id}`" class="tool">
-          <AppIcon name="receipt" :size="16" />{{ $t('returns.openSale', { n: sale.number }) }}
+          <AppIcon name="lucide:receipt" :size="16" />{{ $t('returns.openSale', { n: sale.number }) }}
         </NuxtLink>
       </div>
 
@@ -98,7 +98,7 @@ const siblings = computed(() => saleReturns.items.value.filter((r) => r.saleId =
 
           <!-- Where the money went -->
           <p class="paper m-0 flex items-start gap-2 text-[13px]">
-            <AppIcon name="wallet" :size="15" class="mt-0.5 shrink-0" />
+            <AppIcon name="lucide:wallet" :size="15" class="mt-0.5 shrink-0" />
             {{ isCredit ? $t('returns.refundToBalance', { name: customerName }) : $t('returns.refundFromDrawer', { name: users.get(ret.userId)?.name ?? '-' }) }}
           </p>
 

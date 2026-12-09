@@ -188,21 +188,24 @@ function pickMethod(m: PaymentMethod) {
   }
 }
 
-function confirmPayment() {
-  if (!canConfirm.value) return
-  const sale = createSale({
+// One sale at a time: a double F5 or double click must not sell twice.
+const submitting = ref(false)
+async function confirmPayment() {
+  if (!canConfirm.value || submitting.value) return
+  submitting.value = true
+  const sale = await createSale({
     customerId: customerId.value,
-    userId: user.value!.id,
     paymentMethod: paymentMethod.value,
     items: cart.value.map((l) => ({ ...l })),
     discount: Math.min(discount.value || 0, subtotal.value),
     ...(isCash.value ? { received: received.value ?? total.value, change: change.value } : {}),
     ...(paymentMethod.value === 'credit' ? { paid: paidNowClamped.value } : {}),
-  })!
-  if (fromQuote.value) {
-    quotes.update(fromQuote.value.id, { status: 'accepted', saleId: sale.id })
-    fromQuote.value = null
-  }
+    // The server marks the quotation as accepted and links it to this sale.
+    quoteId: fromQuote.value?.id,
+  })
+  submitting.value = false
+  if (!sale) return
+  fromQuote.value = null
   paying.value = false
   // Straight on to a fresh invoice: no confirmation screen to dismiss.
   cart.value = []
@@ -232,7 +235,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
         <p>{{ $t('sales.newSubtitle') }}</p>
       </div>
       <span v-if="can('treasury_view')" class="badge">
-        <AppIcon name="wallet" :size="13" />{{ $t('dashboard.treasury') }}: {{ money(user?.treasury ?? 0) }}
+        <AppIcon name="lucide:wallet" :size="13" />{{ $t('dashboard.treasury') }}: {{ money(user?.treasury ?? 0) }}
       </span>
     </div>
 
@@ -242,7 +245,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
         <!-- Command bar -->
         <div class="overflow-hidden rounded-2xl border border-line bg-card shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
           <div class="flex items-center gap-3 px-4">
-            <AppIcon name="search" :size="20" class="shrink-0 text-muted" />
+            <AppIcon name="lucide:search" :size="20" class="shrink-0 text-muted" />
             <input
               ref="searchInput"
               v-model="query"
@@ -261,7 +264,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
             />
             <ScanButton @scan="onCameraScan" />
             <kbd v-if="!query" class="hidden shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-muted sm:inline">/</kbd>
-            <button v-else type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="x" :size="16" /></button>
+            <button v-else type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="lucide:x" :size="16" /></button>
           </div>
 
           <Transition :css="false" @enter="onResultsEnter" @leave="onResultsLeave">
@@ -275,7 +278,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
                     @mouseenter="active = i"
                     @click="add(p.id)"
                   >
-                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'qr' : 'barcode'" :size="16" /></span>
+                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
                     <span class="min-w-0 flex-1">
                       <span class="block truncate font-medium text-ink">{{ p.name }}</span>
                       <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
@@ -293,10 +296,10 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
 
         <div v-if="fromQuote" class="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent/5 px-4 py-2.5 text-[13px]">
           <span class="flex items-center gap-2">
-            <AppIcon name="quote" :size="16" class="text-accent" />
+            <AppIcon name="lucide:file-check-2" :size="16" class="text-accent" />
             {{ $t('quotes.fromQuote', { n: fromQuote.number, name: fromQuote.customerName }) }}
           </span>
-          <button type="button" class="icon-btn size-7!" :aria-label="$t('common.remove')" @click="dropQuote"><AppIcon name="x" :size="14" /></button>
+          <button type="button" class="icon-btn size-7!" :aria-label="$t('common.remove')" @click="dropQuote"><AppIcon name="lucide:x" :size="14" /></button>
         </div>
 
         <!-- Invoice lines -->
@@ -308,7 +311,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
 
           <!-- Empty: a calm prompt instead of a product wall -->
           <div v-if="!cart.length" class="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <span class="grid size-14 place-items-center rounded-2xl bg-paper text-muted"><AppIcon name="qr" :size="26" /></span>
+            <span class="grid size-14 place-items-center rounded-2xl bg-paper text-muted"><AppIcon name="lucide:qr-code" :size="26" /></span>
             <p class="m-0 text-[15px] font-medium">{{ $t('sales.emptyTitle') }}</p>
             <p class="m-0 max-w-sm text-[13px] text-muted">{{ $t('sales.emptyHint') }}</p>
           </div>
@@ -342,7 +345,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
                 <button type="button" class="grid size-8 place-items-center text-muted hover:text-ink disabled:opacity-40" :aria-label="$t('sales.more')" @click="setQty(l, l.qty + 1); refocus()">+</button>
               </div>
               <strong class="ms-auto min-w-24 text-end tabular-nums sm:ms-0">{{ money(l.qty * l.price) }}</strong>
-              <button class="icon-btn danger" :aria-label="$t('common.remove')" @click="removeLine(l.productId)"><AppIcon name="trash" :size="15" /></button>
+              <button class="icon-btn danger" :aria-label="$t('common.remove')" @click="removeLine(l.productId)"><AppIcon name="lucide:trash-2" :size="15" /></button>
             </li>
           </TransitionGroup>
         </div>
@@ -457,7 +460,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
       </form>
       <template #footer="{ close }">
         <button class="tool" type="button" @click="close">{{ $t('common.back') }}</button>
-        <button class="btn" type="submit" form="pay-form" :disabled="!canConfirm">
+        <button class="btn" type="submit" form="pay-form" :disabled="!canConfirm || submitting">
           {{ $t('sales.confirmPay') }}
           <kbd class="rounded border border-btn-fg/30 px-1.5 font-mono text-xs leading-5 opacity-80">F5</kbd>
         </button>
@@ -476,7 +479,7 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
         role="status"
         class="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-btn py-2 ps-2 pe-4 text-btn-fg shadow-overlay"
       >
-        <span class="grid size-7 place-items-center rounded-full bg-success text-white"><AppIcon name="shield" :size="14" /></span>
+        <span class="grid size-7 place-items-center rounded-full bg-success text-white"><AppIcon name="lucide:shield" :size="14" /></span>
         <span class="text-[13px]">{{ $t('sales.saved', { n: lastSale.number }) }} · <strong class="tabular-nums">{{ money(lastSale.total) }}</strong></span>
         <span v-if="lastSale.change" class="text-[13px] opacity-80">· {{ $t('sales.change') }} <strong class="tabular-nums">{{ money(lastSale.change) }}</strong></span>
       </div>

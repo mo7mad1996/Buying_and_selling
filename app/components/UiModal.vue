@@ -39,7 +39,7 @@ defineExpose({ close })
       >
         <header class="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 class="card-heading">{{ props.title }}</h2>
-          <button class="icon-btn" type="button" :aria-label="$t('common.close')" @click="close"><AppIcon name="x" /></button>
+          <button class="icon-btn" type="button" :aria-label="$t('common.close')" @click="close"><AppIcon name="lucide:x" /></button>
         </header>
         <div class="overflow-y-auto p-5"><slot :close="close" /></div>
         <footer v-if="$slots.footer" class="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">

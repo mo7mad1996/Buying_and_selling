@@ -9,6 +9,7 @@ const { money, num } = useFormat()
 
 const q = ref('')
 const supplierFilter = ref('')
+const { categoriesOf, labelOf, label: categoryLabel, sorted: categoryList } = useCategories()
 
 /* stock filter: kept in the URL (?stock=low) so it can be bookmarked or linked to */
 type StockFilter = '' | 'low' | 'out'
@@ -17,6 +18,11 @@ const router = useRouter()
 const stockFilter = computed<StockFilter>({
   get: () => (['low', 'out'].includes(String(route.query.stock)) ? (route.query.stock as StockFilter) : ''),
   set: (v) => router.replace({ query: { ...route.query, stock: v || undefined } }),
+})
+/* category filter, also in the URL (?category=id) so a category card can link here */
+const categoryFilter = computed<string>({
+  get: () => String(route.query.category || ''),
+  set: (v) => router.replace({ query: { ...route.query, category: v || undefined } }),
 })
 const isOut = (p: Product) => p.stock <= 0
 const isLow = (p: Product) => p.stock > 0 && p.stock <= (p.minStock ?? 5)
@@ -32,6 +38,7 @@ const list = computed(() => {
       (p) =>
         (!s || p.name.toLowerCase().includes(s) || p.code.toLowerCase().includes(s)) &&
         (!supplierFilter.value || p.supplierId === supplierFilter.value) &&
+        (!categoryFilter.value || categoriesOf(p).includes(categoryFilter.value)) &&
         (stockFilter.value === '' || (stockFilter.value === 'low' ? isLow(p) : isOut(p))),
     )
     // When looking at low stock, show the most urgent first.
@@ -57,7 +64,10 @@ function remove(p: Product) {
         <h1 class="display">{{ $t('products.title') }}</h1>
         <p>{{ $t('products.subtitle') }}</p>
       </div>
-      <button class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('products.new') }}</button>
+      <div class="toolbar">
+        <NuxtLink to="/products/categories" class="tool"><AppIcon name="lucide:tag" :size="16" />{{ $t('nav.categories') }}</NuxtLink>
+        <button class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('products.new') }}</button>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -65,6 +75,10 @@ function remove(p: Product) {
         <input v-model="q" class="input" :placeholder="$t('products.searchPlaceholder')" />
         <ScanButton @scan="(c) => (q = c)" />
       </div>
+      <select v-model="categoryFilter" class="select" :aria-label="$t('products.category')">
+        <option value="">{{ $t('categories.all') }}</option>
+        <option v-for="c in categoryList" :key="c.id" :value="c.id">{{ categoryLabel(c) }}</option>
+      </select>
       <select v-model="supplierFilter" class="select">
         <option value="">{{ $t('purchases.allSuppliers') }}</option>
         <option v-for="s in suppliers.items.value" :key="s.id" :value="s.id">{{ s.company }}</option>
@@ -87,6 +101,7 @@ function remove(p: Product) {
         <thead>
           <tr>
             <th>{{ $t('products.name') }}</th>
+            <th>{{ $t('products.category') }}</th>
             <th>{{ $t('products.code') }}</th>
             <th>{{ $t('products.stock') }}</th>
             <th>{{ $t('products.purchasePrice') }}</th>
@@ -98,20 +113,21 @@ function remove(p: Product) {
         <tbody v-reveal.stagger>
           <tr v-for="p in list" :key="p.id">
             <td><NuxtLink :to="`/products/${p.id}`"><strong>{{ p.name }}</strong></NuxtLink></td>
-            <td><span class="flex items-center gap-2"><AppIcon :name="p.codeType === 'qr' ? 'qr' : 'barcode'" :size="14" class="text-faint" /><span class="mono">{{ p.code }}</span></span></td>
+            <td><div class="flex flex-wrap gap-1"><button v-for="id in categoriesOf(p)" :key="id" type="button" class="badge cursor-pointer" @click="categoryFilter = id">{{ labelOf(id) }}</button></div></td>
+            <td><span class="flex items-center gap-2"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="14" class="text-faint" /><span class="mono">{{ p.code }}</span></span></td>
             <td><span class="badge tabular-nums" :class="p.stock <= 0 ? 'red' : p.stock <= (p.minStock ?? 5) ? 'amber' : 'green'">{{ num(p.stock) }}</span></td>
             <td class="tabular-nums">{{ money(p.purchasePrice) }}</td>
             <td class="tabular-nums">{{ money(p.salePrice) }}</td>
             <td>{{ suppliers.get(p.supplierId)?.company ?? '-' }}</td>
             <td>
               <div class="row-actions">
-                <NuxtLink :to="`/products/${p.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="eye" :size="16" /></NuxtLink>
-                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(p)"><AppIcon name="edit" :size="16" /></button>
-                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(p)"><AppIcon name="trash" :size="16" /></button>
+                <NuxtLink :to="`/products/${p.id}`" class="icon-btn" :aria-label="$t('common.view')"><AppIcon name="lucide:eye" :size="16" /></NuxtLink>
+                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(p)"><AppIcon name="lucide:pencil" :size="16" /></button>
+                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(p)"><AppIcon name="lucide:trash-2" :size="16" /></button>
               </div>
             </td>
           </tr>
-          <tr v-if="!list.length"><td colspan="7" class="empty-row">{{ $t('common.noData') }}</td></tr>
+          <tr v-if="!list.length"><td colspan="8" class="empty-row">{{ $t('common.noData') }}</td></tr>
         </tbody>
       </table>
     </div>

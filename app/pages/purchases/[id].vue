@@ -147,10 +147,13 @@ function validate() {
   return ''
 }
 
-function save(andNew = false) {
+const busy = ref(false)
+async function save(andNew = false) {
+  if (busy.value) return
   error.value = validate()
   if (error.value) return
-  const inv = savePurchase(
+  busy.value = true
+  const inv = await savePurchase(
     {
       type: form.type,
       supplierId: form.supplierId,
@@ -163,6 +166,8 @@ function save(andNew = false) {
     },
     editing.value?.id,
   )
+  busy.value = false
+  if (!inv) return
   if (andNew) {
     const keepSupplier = form.supplierId
     if (!isNew.value) return navigateTo({ path: '/purchases/new', query: { supplier: keepSupplier } })
@@ -210,7 +215,7 @@ const title = computed(() =>
       <div class="page-head">
         <div>
           <NuxtLink to="/purchases" class="mb-1.5 inline-flex items-center gap-1 text-[13px] text-muted">
-            <AppIcon name="chevron" :size="14" class="flip-ltr" />{{ $t('nav.purchases') }}
+            <AppIcon name="lucide:chevron-right" :size="14" class="flip-ltr" />{{ $t('nav.purchases') }}
           </NuxtLink>
           <h1 class="display">{{ title }}</h1>
         </div>
@@ -259,7 +264,7 @@ const title = computed(() =>
           <!-- Command bar -->
           <div class="overflow-hidden rounded-2xl border border-line bg-card shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
             <div class="flex items-center gap-3 px-4">
-              <AppIcon name="search" :size="20" class="shrink-0 text-muted" />
+              <AppIcon name="lucide:search" :size="20" class="shrink-0 text-muted" />
               <input
                 ref="searchInput"
                 v-model="query"
@@ -276,7 +281,7 @@ const title = computed(() =>
                 @keydown.esc="query = ''"
               />
               <ScanButton @scan="onCameraScan" />
-              <button v-if="query" type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="x" :size="16" /></button>
+              <button v-if="query" type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="lucide:x" :size="16" /></button>
             </div>
             <Transition :css="false" @enter="onResultsEnter" @leave="onResultsLeave">
               <div v-if="query.trim()" class="overflow-hidden border-t border-line">
@@ -289,7 +294,7 @@ const title = computed(() =>
                       @mouseenter="active = i"
                       @click="add(p.id)"
                     >
-                      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'qr' : 'barcode'" :size="16" /></span>
+                      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
                       <span class="min-w-0 flex-1">
                         <span class="block truncate font-medium text-ink">{{ p.name }}</span>
                         <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
@@ -316,7 +321,7 @@ const title = computed(() =>
             </div>
 
             <div v-if="!form.items.length" class="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <span class="grid size-14 place-items-center rounded-2xl bg-paper text-muted"><AppIcon name="box" :size="26" /></span>
+              <span class="grid size-14 place-items-center rounded-2xl bg-paper text-muted"><AppIcon name="lucide:package" :size="26" /></span>
               <p class="m-0 text-[15px] font-medium">{{ $t('purchases.emptyTitle') }}</p>
               <p class="m-0 max-w-sm text-[13px] text-muted">{{ $t('purchases.emptyHint') }}</p>
             </div>
@@ -378,7 +383,7 @@ const title = computed(() =>
                 </label>
 
                 <strong class="text-end tabular-nums">{{ money(l.qty * l.price) }}</strong>
-                <button class="icon-btn danger justify-self-end" :aria-label="$t('common.remove')" @click="removeLine(l.productId)"><AppIcon name="trash" :size="15" /></button>
+                <button class="icon-btn danger justify-self-end" :aria-label="$t('common.remove')" @click="removeLine(l.productId)"><AppIcon name="lucide:trash-2" :size="15" /></button>
               </li>
             </TransitionGroup>
           </div>
@@ -459,7 +464,7 @@ const title = computed(() =>
               <kbd class="rounded border border-btn-fg/30 px-1.5 font-mono text-xs leading-5 opacity-80">Ctrl S</kbd>
             </button>
             <button class="tool justify-center" :disabled="!form.items.length || !form.supplierId" @click="save(true)">
-              <AppIcon name="plus" :size="16" />{{ $t('purchases.saveAndNew') }}
+              <AppIcon name="lucide:plus" :size="16" />{{ $t('purchases.saveAndNew') }}
             </button>
           </div>
         </aside>

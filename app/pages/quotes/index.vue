@@ -68,11 +68,11 @@ watch(
   },
 )
 
-function save() {
+async function save() {
   const items = form.items.filter((i) => i.productId && i.qty > 0)
   if (!items.length) return (error.value = t('purchases.noItems'))
   if (form.validUntil < form.date) return (error.value = t('quotes.badValidity'))
-  saveQuote(
+  const saved = await saveQuote(
     {
       customerName: form.customerName.trim(),
       phone: form.phone.trim() || undefined,
@@ -87,7 +87,7 @@ function save() {
     },
     editing.value?.id,
   )
-  open.value = false
+  if (saved) open.value = false
 }
 
 function remove(x: Quote) {
@@ -182,7 +182,7 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
         <h1 class="display">{{ $t('quotes.title') }}</h1>
         <p>{{ $t('quotes.subtitle') }}</p>
       </div>
-      <button class="btn" @click="openForm()"><AppIcon name="plus" :size="16" />{{ $t('quotes.new') }}</button>
+      <button class="btn" @click="openForm()"><AppIcon name="lucide:plus" :size="16" />{{ $t('quotes.new') }}</button>
     </div>
 
     <div class="toolbar">
@@ -240,11 +240,11 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
                   :aria-label="$t('quotes.toSale')"
                   @click="toSale(x)"
                 >
-                  <AppIcon name="cart" :size="16" />
+                  <AppIcon name="lucide:shopping-cart" :size="16" />
                 </button>
-                <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="print(x)"><AppIcon name="print" :size="16" /></button>
-                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(x)"><AppIcon name="edit" :size="16" /></button>
-                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(x)"><AppIcon name="trash" :size="16" /></button>
+                <button class="icon-btn" :title="$t('common.print')" :aria-label="$t('common.print')" @click="print(x)"><AppIcon name="lucide:printer" :size="16" /></button>
+                <button class="icon-btn" :aria-label="$t('common.edit')" @click="openForm(x)"><AppIcon name="lucide:pencil" :size="16" /></button>
+                <button class="icon-btn danger" :aria-label="$t('common.delete')" @click="remove(x)"><AppIcon name="lucide:trash-2" :size="16" /></button>
               </div>
             </td>
           </tr>

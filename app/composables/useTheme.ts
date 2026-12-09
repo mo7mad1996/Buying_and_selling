@@ -4,7 +4,7 @@ const KEY = 'te:theme'
 export function initialTheme(): Theme {
   const saved = localStorage.getItem(KEY)
   if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light' // default, whatever the system theme is
 }
 
 export function useTheme() {

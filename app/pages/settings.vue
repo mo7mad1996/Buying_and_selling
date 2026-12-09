@@ -2,7 +2,7 @@
 import gsap from 'gsap'
 import { PHARMACY_EDITABLE, type PharmacyEditable } from '~/composables/usePharmacy'
 
-const { user, can } = useAuth()
+const { user, can, updateProfile } = useAuth()
 const { users } = useDb()
 const { pharmacy, update, uploadLogo } = usePharmacy()
 const { theme, set: setTheme } = useTheme()
@@ -26,18 +26,21 @@ const { locale, setLocale } = useI18n()
 const profile = reactive({ name: user.value?.name ?? '', username: user.value?.username ?? '', current: '', password: '', confirm: '' })
 const profileMsg = ref<{ ok: boolean; text: string } | null>(null)
 
-function saveProfile() {
+async function saveProfile() {
   const u = user.value!
   const username = profile.username.trim()
   if (users.items.value.some((x) => x.id !== u.id && x.username.toLowerCase() === username.toLowerCase()))
     return (profileMsg.value = { ok: false, text: 'settings.usernameTaken' })
-  const patch: Record<string, string> = { name: profile.name.trim(), username }
-  if (profile.password) {
-    if (profile.current !== u.password) return (profileMsg.value = { ok: false, text: 'settings.wrongPassword' })
-    if (profile.password !== profile.confirm) return (profileMsg.value = { ok: false, text: 'settings.passwordMismatch' })
-    patch.password = profile.password
-  }
-  users.update(u.id, patch)
+  if (profile.password && profile.password !== profile.confirm) return (profileMsg.value = { ok: false, text: 'settings.passwordMismatch' })
+  // The server checks the current password before accepting a new one.
+  const res = await updateProfile({
+    name: profile.name.trim(),
+    username,
+    ...(profile.password ? { currentPassword: profile.current, password: profile.password } : {}),
+  })
+  if (res === 'wrong-password') return (profileMsg.value = { ok: false, text: 'settings.wrongPassword' })
+  if (res === 'username-taken') return (profileMsg.value = { ok: false, text: 'settings.usernameTaken' })
+  if (res !== 'ok') return
   Object.assign(profile, { current: '', password: '', confirm: '' })
   profileMsg.value = { ok: true, text: 'common.saved' }
 }
@@ -85,8 +88,8 @@ const textFields = PHARMACY_EDITABLE.filter((k) => k !== 'logo' && k !== 'addres
 /* ------------------------------------------------ tabs */
 // The user's own settings are always available; the rest depend on permissions.
 const ALL_TABS = [
-  { key: 'profile', label: 'settings.profile', icon: 'user' },
-  { key: 'business', label: 'settings.pharmacy', icon: 'home', permission: 'pharmacy_edit' as const },
+  { key: 'profile', label: 'settings.profile', icon: 'lucide:user' },
+  { key: 'business', label: 'settings.pharmacy', icon: 'lucide:house', permission: 'pharmacy_edit' as const },
 ]
 const tabs = computed(() => ALL_TABS.filter((t) => can(t.permission)))
 
@@ -222,7 +225,7 @@ const onLeave = (el: Element, done: () => void) => gsap.to(el, { opacity: 0, dur
             <div class="flex items-center gap-2">
               <code class="mono min-w-0 truncate rounded-md border border-line bg-surface px-3 py-2">{{ shareUrl }}</code>
               <button type="button" class="tool shrink-0" @click="copyShareUrl">
-                <AppIcon :name="linkCopied ? 'shield' : 'invoice'" :size="15" />{{ linkCopied ? $t('users.copied') : $t('settings.copyLink') }}
+                <AppIcon :name="linkCopied ? 'lucide:shield' : 'lucide:file-text'" :size="15" />{{ linkCopied ? $t('users.copied') : $t('settings.copyLink') }}
               </button>
             </div>
             <p class="m-0 text-xs text-muted">{{ $t('settings.shareDataNote') }}</p>
@@ -245,7 +248,7 @@ const onLeave = (el: Element, done: () => void) => gsap.to(el, { opacity: 0, dur
             <span>{{ $t('settings.fields.logo') }}</span>
             <div class="flex items-center gap-2 gap-4">
               <img v-if="org.logo" :src="org.logo" alt="" class="size-14 rounded-xl border border-line object-cover" />
-              <span v-else class="size-14 rounded-xl border border-line grid place-items-center bg-surface text-faint"><AppIcon name="upload" /></span>
+              <span v-else class="size-14 rounded-xl border border-line grid place-items-center bg-surface text-faint"><AppIcon name="lucide:upload" /></span>
               <!-- Any image: image/* plus formats some systems don't classify as images in the picker -->
               <input
                 ref="fileInput"
@@ -255,7 +258,7 @@ const onLeave = (el: Element, done: () => void) => gsap.to(el, { opacity: 0, dur
                 @change="onLogo"
               />
               <button type="button" class="tool" :disabled="uploading" @click="fileInput?.click()">
-                <AppIcon name="upload" :size="16" />{{ uploading ? $t('settings.uploading') : $t('settings.uploadLogo') }}
+                <AppIcon name="lucide:upload" :size="16" />{{ uploading ? $t('settings.uploading') : $t('settings.uploadLogo') }}
               </button>
             </div>
           </div>

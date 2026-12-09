@@ -36,9 +36,9 @@ function togglePay() {
     })
 }
 
-function submitPay() {
+async function submitPay() {
   if (!supplier.value || !user.value) return
-  const res = paySupplier({ supplierId: supplier.value.id, amount: pay.amount ?? 0, userId: user.value.id, note: pay.note.trim() || undefined })
+  const res = await paySupplier({ supplierId: supplier.value.id, amount: pay.amount ?? 0, userId: user.value.id, note: pay.note.trim() || undefined })
   if (res === 'too-much') return (payError.value = t('suppliers.payTooMuch', { n: money(stats.value?.balance ?? 0) }))
   if (res === 'insufficient') return (payError.value = t('users.moveTooMuch', { n: money(drawer.value) }))
   if (res !== 'ok') return (payError.value = t('users.moveInvalid'))
@@ -62,7 +62,7 @@ function submitPay() {
           <p>{{ supplier.contact }} <span v-if="supplier.phone" class="mono">· {{ supplier.phone }}</span></p>
         </div>
         <NuxtLink v-if="can('purchases_manage')" :to="{ path: '/purchases/new', query: { supplier: supplier.id } }" class="btn">
-          <AppIcon name="plus" :size="16" />{{ $t('purchases.new') }}
+          <AppIcon name="lucide:plus" :size="16" />{{ $t('purchases.new') }}
         </NuxtLink>
       </div>
 
@@ -80,7 +80,7 @@ function submitPay() {
             <div class="mt-2 text-[13px] text-muted">{{ $t('users.availableMine', { n: money(drawer) }) }}</div>
           </div>
           <button class="btn" :disabled="maxPay <= 0" :aria-expanded="paying" @click="togglePay">
-            <AppIcon :name="paying ? 'x' : 'wallet'" :size="16" />{{ paying ? $t('common.cancel') : $t('suppliers.pay') }}
+            <AppIcon :name="paying ? 'lucide:x' : 'lucide:wallet'" :size="16" />{{ paying ? $t('common.cancel') : $t('suppliers.pay') }}
           </button>
         </div>
 

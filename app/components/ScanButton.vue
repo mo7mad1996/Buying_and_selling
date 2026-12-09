@@ -6,7 +6,7 @@ const open = ref(false)
 
 <template>
   <button type="button" class="icon-btn shrink-0" :title="$t('scan.button')" :aria-label="$t('scan.button')" @click="open = true">
-    <AppIcon name="camera" :size="18" />
+    <AppIcon name="lucide:camera" :size="18" />
   </button>
   <CameraScanner v-model="open" @detected="(code) => emit('scan', code)" />
 </template>
