@@ -153,7 +153,7 @@
     @apply border-btn bg-btn text-btn-fg;
   }
   .icon-btn {
-    @apply inline-grid size-8 place-items-center rounded-md text-muted hover:bg-surface hover:text-ink;
+    @apply flex aspect-square px-2 items-center justify-center text-muted hover:bg-surface hover:text-ink border rounded-md  border-tool bg-canvas outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
   }
   .icon-btn.danger {
     @apply hover:text-danger;
@@ -199,15 +199,15 @@
   }
   .input,
   .select {
-    @apply w-full rounded-md border border-tool bg-canvas px-3 py-[3px] leading-5 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
+    @apply w-full rounded-md border border-tool bg-canvas px-3 py-2 leading-5 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/20 disabled:bg-surface disabled:text-muted;
   }
   /* number fields look like text fields: no spin buttons */
-  input[type='number'] {
+  input[type="number"] {
     appearance: textfield;
     -moz-appearance: textfield;
   }
-  input[type='number']::-webkit-inner-spin-button,
-  input[type='number']::-webkit-outer-spin-button {
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
@@ -237,7 +237,7 @@
 
   /* Pill segmented switcher */
   .segmented {
-    @apply inline-flex gap-0.5 rounded-lg border border-line bg-surface p-[3px];
+    @apply inline-flex gap-0.5 rounded-lg border border-line bg-surface p-1;
   }
   .segmented button {
     @apply whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] leading-[13px] font-medium text-muted;
@@ -301,7 +301,7 @@
     @apply mt-1 text-muted;
   }
   .toolbar {
-    @apply flex flex-wrap items-center gap-2;
+    @apply flex flex-wrap  gap-2;
   }
   .toolbar :is(.input, .select) {
     @apply w-auto min-w-45;
