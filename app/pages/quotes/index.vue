@@ -102,8 +102,9 @@ const toSale = (x: Quote) => navigateTo({ path: '/sales/new', query: { quote: x.
 /* ------------------------------------------------ print (A4) */
 const esc = (v: unknown = '') => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-function print(x: Quote) {
+async function print(x: Quote) {
   const p = pharmacy.value
+  const logo = await printLogo(p?.logo)
   const dir = locale.value === 'ar' ? 'rtl' : 'ltr'
   const rows = x.items
     .map(
@@ -136,7 +137,7 @@ function print(x: Quote) {
 </style></head><body>
 <header>
   <div class="brand">
-    ${p?.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}
+    ${logo ? `<img src="${esc(logo)}" alt="">` : ''}
     <div><h1>${esc(p?.name ?? '')}</h1>
       ${p?.address ? `<div class="muted">${esc(p.address)}</div>` : ''}
       ${p?.phone ? `<div class="muted" dir="ltr">${esc(p.phone)}</div>` : ''}
@@ -165,7 +166,8 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
   frame.setAttribute('aria-hidden', 'true')
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none'
   frame.srcdoc = html
-  frame.onload = () => {
+  frame.onload = async () => {
+    await imagesReady(frame.contentDocument)
     frame.contentWindow?.focus()
     frame.contentWindow?.print()
     setTimeout(() => frame.remove(), 1500)

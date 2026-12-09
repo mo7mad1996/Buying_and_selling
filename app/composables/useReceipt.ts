@@ -53,10 +53,14 @@ export function useReceipt() {
   const esc = (v: unknown = '') =>
     String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
+  /* logo embedded as a data URL, fetched ahead so receipts never print without it */
+  const logo = ref('')
+  watch(() => pharmacy.value?.logo, (url) => { if (url) printLogo(url) }, { immediate: true })
+
   function header() {
     const p = pharmacy.value
     return {
-      logo: p?.logo ? `<img class="logo" src="${esc(p.logo)}" alt="">` : '',
+      logo: logo.value ? `<img class="logo" src="${esc(logo.value)}" alt="">` : '',
       name: esc(p?.name ?? ''),
       info: [
         p?.address ? `<div>${esc(p.address)}</div>` : '',
@@ -83,7 +87,7 @@ export function useReceipt() {
   @page { size: ${width}mm auto; margin: 0 }
   body { width: ${width}mm; padding: 4mm 3mm 6mm; font: ${width === '58' ? 11 : 12}px/1.45 Tahoma, Arial, sans-serif }
   .center { text-align: center }
-  .logo { display: block; margin: 0 auto 2mm; max-width: 18mm; max-height: 18mm; object-fit: contain }
+  .logo { display: block; margin: 0 auto 2mm; max-width: 22mm; max-height: 18mm; object-fit: contain; filter: grayscale(1) contrast(1.15) }
   h1 { margin: 0; font-size: 1.35em }
   h2 { margin: 1mm 0 0; font-size: 1em; font-weight: normal }
   .info { font-size: .9em }
@@ -173,12 +177,14 @@ ${paper === 'a4' ? a4Html(doc) : thermalHtml(doc, paper)}
   }
 
   /** Prints through a hidden frame so the page never changes. onDone runs after the dialog closes. */
-  function printDoc(doc: PrintDoc, paper: PaperWidth, onDone?: () => void) {
+  async function printDoc(doc: PrintDoc, paper: PaperWidth, onDone?: () => void) {
+    logo.value = await printLogo(pharmacy.value?.logo)
     const frame = document.createElement('iframe')
     frame.setAttribute('aria-hidden', 'true')
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none'
     frame.srcdoc = render(doc, paper)
-    frame.onload = () => {
+    frame.onload = async () => {
+      await imagesReady(frame.contentDocument)
       frame.contentWindow?.focus()
       frame.contentWindow?.print() // blocks until the dialog closes (or returns at once with --kiosk-printing)
       window.focus()

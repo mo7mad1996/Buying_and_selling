@@ -40,7 +40,7 @@ export function useCustomerStatement() {
     return { stats, rows }
   }
 
-  function html(c: Customer) {
+  function html(c: Customer, logo: string) {
     const p = pharmacy.value
     const dir = locale.value === 'ar' ? 'rtl' : 'ltr'
     const { stats, rows } = ledger(c)
@@ -93,7 +93,7 @@ export function useCustomerStatement() {
 </style>
 <header>
   <div class="brand">
-    ${p?.logo ? `<img src="${esc(p.logo)}" crossorigin="anonymous" alt="">` : ''}
+    ${logo ? `<img src="${esc(logo)}" crossorigin="anonymous" alt="">` : ''}
     <div><h1>${esc(p?.name ?? '')}</h1>
       ${p?.phone ? `<div class="muted" dir="ltr">${esc(p.phone)}</div>` : ''}
       ${p?.address ? `<div class="muted">${esc(p.address)}</div>` : ''}</div>
@@ -144,7 +144,7 @@ export function useCustomerStatement() {
     }
     await html2pdf()
       .set(options)
-      .from(html(c))
+      .from(html(c, await printLogo(pharmacy.value?.logo)))
       .save()
   }
 

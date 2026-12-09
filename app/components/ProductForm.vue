@@ -57,8 +57,23 @@ async function addCategory() {
   addingCategory.value = false
 }
 
+/* general is the default and only stands alone: picking another category drops it, clearing them all brings it back */
+const onlyGeneral = (ids: string[]) => {
+  const others = ids.filter((id) => id !== GENERAL_CATEGORY_ID)
+  return others.length ? others : [GENERAL_CATEGORY_ID]
+}
+const hasOthers = computed(() => form.categoryIds.some((id) => id !== GENERAL_CATEGORY_ID))
+
 const form = reactive({ name: '', stock: 0, salePrice: 0, purchasePrice: 0, code: '', codeType: 'qr' as Product['codeType'], supplierId: '', categoryIds: [GENERAL_CATEGORY_ID] as string[], minStock: 5 })
 const error = ref('')
+watch(
+  () => form.categoryIds,
+  (ids) => {
+    const next = onlyGeneral(ids)
+    if (next.length !== ids.length || next.some((id, i) => id !== ids[i])) form.categoryIds = next
+  },
+  { deep: true },
+)
 
 // Opening "new product" from a category's page (?category=) preselects that category.
 const route = useRoute()
@@ -122,8 +137,8 @@ async function save() {
         <span class="text-xs font-normal text-muted tabular-nums">{{ form.categoryIds.length }} / {{ categoryList.length }}</span>
       </span>
       <div class="chips" role="group" :aria-label="$t('products.category')">
-        <label v-for="c in categoryList" :key="c.id" class="chip">
-          <input v-model="form.categoryIds" type="checkbox" :value="c.id" class="sr-only" />
+        <label v-for="c in categoryList" :key="c.id" class="chip" :class="{ 'pointer-events-none opacity-45': c.id === GENERAL_CATEGORY_ID && hasOthers }">
+          <input v-model="form.categoryIds" type="checkbox" :value="c.id" class="sr-only" :disabled="c.id === GENERAL_CATEGORY_ID && hasOthers" />
           <AppIcon v-if="form.categoryIds.includes(c.id)" name="lucide:check" :size="14" />
           {{ categoryLabel(c) }}
         </label>

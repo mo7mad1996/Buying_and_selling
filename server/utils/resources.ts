@@ -53,7 +53,13 @@ const productSchema = z.object({
   code: z.string().trim().regex(/^[A-Za-z0-9-]{1,64}$/),
   codeType: z.enum(['qr', 'barcode']).default('qr'),
   supplierId: z.string().trim().max(100).default(''),
-  categoryIds: z.array(zId).min(1).max(50).default([GENERAL_CATEGORY_ID]),
+  // The general category only stands alone: it is dropped once any other category is chosen.
+  categoryIds: z
+    .array(zId)
+    .min(1)
+    .max(50)
+    .default([GENERAL_CATEGORY_ID])
+    .transform((ids) => (ids.some((id) => id !== GENERAL_CATEGORY_ID) ? ids.filter((id) => id !== GENERAL_CATEGORY_ID) : ids)),
   minStock: z.coerce.number().int().min(0).default(5),
 })
 
