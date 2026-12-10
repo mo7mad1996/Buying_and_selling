@@ -247,7 +247,7 @@ const onLeave = (el: Element, done: () => void) => gsap.to(el, { opacity: 0, dur
           <div class="field full">
             <span>{{ $t('settings.fields.logo') }}</span>
             <div class="flex items-center gap-2 gap-4">
-              <img v-if="org.logo" :src="org.logo" alt="" class="size-14 rounded-xl border border-line object-cover" />
+              <img v-if="org.logo" :src="org.logo" alt="" class="h-14 w-auto max-w-md rounded-xl border border-line object-contain" />
               <span v-else class="size-14 rounded-xl border border-line grid place-items-center bg-surface text-faint"><AppIcon name="lucide:upload" /></span>
               <!-- Any image: image/* plus formats some systems don't classify as images in the picker -->
               <input

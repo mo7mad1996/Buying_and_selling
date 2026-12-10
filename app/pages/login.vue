@@ -66,7 +66,7 @@ onBeforeUnmount(() => window.clearInterval(tick));
             v-if="pharmacy?.logo && logoOk"
             :src="pharmacy.logo"
             alt=""
-            class="size-9 rounded-lg object-cover shadow-float"
+            class="h-9 w-auto max-w-md rounded-lg object-contain"
             @error="logoOk = false"
           />
           <span

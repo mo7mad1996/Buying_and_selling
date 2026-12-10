@@ -34,7 +34,7 @@ const logoOk = ref(true);
         v-if="pharmacy?.logo && logoOk"
         :src="pharmacy.logo"
         alt=""
-        class="size-16 rounded-xl object-cover shadow-float"
+        class="h-16 w-auto max-w-md rounded-xl object-contain"
         @error="logoOk = false"
       />
       <span class="badge red"

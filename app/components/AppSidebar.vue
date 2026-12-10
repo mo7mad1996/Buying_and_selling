@@ -60,7 +60,7 @@ const logoOk = ref(true);
         v-if="pharmacy?.logo && logoOk"
         :src="pharmacy.logo"
         alt=""
-        class="size-8.5 shrink-0 rounded-lg object-cover"
+        class="h-8.5 w-auto min-w-0 max-w-md rounded-lg object-contain"
         @error="logoOk = false"
       />
       <span
@@ -103,7 +103,7 @@ const logoOk = ref(true);
         class="grid size-8.5 shrink-0 place-items-center rounded-full bg-paper font-semibold"
         >{{ user?.name?.[0] }}</span
       >
-      <div class="flex min-w-0 flex-col leading-tight">
+      <div class="flex min-w-0 flex-col leading-tight text-start">
         <strong class="truncate text-[15px] font-semibold">{{
           user?.name
         }}</strong>

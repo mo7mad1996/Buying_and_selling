@@ -28,7 +28,7 @@ onMounted(() => {
         data-logo
         :src="pharmacy.logo"
         :alt="pharmacy.name"
-        class="size-32 rounded-3xl object-cover shadow-float sm:size-40"
+        class="h-32 w-auto max-w-md rounded-3xl object-contain sm:h-40"
         @error="logoOk = false"
       />
       <span
