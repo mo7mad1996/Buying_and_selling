@@ -2,7 +2,7 @@
 import gsap from 'gsap'
 import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from '@ui-sdk/vue/autocomplete'
 import type { AutocompleteValueChangeDetails } from '@ui-sdk/core/autocomplete'
-import { PAYMENT_METHODS, WALK_IN_ID, type LineItem, type PaymentMethod, type Quote, type Sale } from '~/composables/useDb'
+import { PAYMENT_METHODS, WALK_IN_ID, purchaseDiscount, type DiscountType, type LineItem, type PaymentMethod, type Quote, type Sale } from '~/composables/useDb'
 
 definePageMeta({ permission: 'sales_create' })
 
@@ -14,7 +14,9 @@ const { autoPrint, printReceipt } = useReceipt()
 
 const customerId = ref(WALK_IN_ID)
 const paymentMethod = ref<PaymentMethod>('cash')
+// What the cashier types: an amount, or a percentage of the subtotal.
 const discount = ref(0)
+const discountType = ref<DiscountType>('amount')
 const cart = ref<LineItem[]>([])
 const query = ref('')
 const error = ref('')
@@ -103,11 +105,13 @@ function loadQuote(id: string) {
   fromQuote.value = q
   cart.value = q.items.map((l) => ({ ...l }))
   discount.value = q.discount
+  discountType.value = 'amount'
 }
 function dropQuote() {
   fromQuote.value = null
   cart.value = []
   discount.value = 0
+  discountType.value = 'amount'
   refocus()
 }
 
@@ -124,7 +128,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
 
 /* ------------------------------------------------ cart */
 const subtotal = computed(() => cart.value.reduce((s, l) => s + l.qty * l.price, 0))
-const total = computed(() => Math.max(0, subtotal.value - (discount.value || 0)))
+const discountAmount = computed(() => purchaseDiscount(subtotal.value, discountType.value, discount.value || 0))
+const total = computed(() => Math.max(0, subtotal.value - discountAmount.value))
 const itemsCount = computed(() => cart.value.reduce((s, l) => s + l.qty, 0))
 
 // Any quantity can be sold, even beyond what is in stock (stock may go negative).
@@ -200,7 +205,9 @@ async function confirmPayment() {
     customerId: customerId.value,
     paymentMethod: paymentMethod.value,
     items: cart.value.map((l) => ({ ...l })),
-    discount: Math.min(discount.value || 0, subtotal.value),
+    discountType: discountType.value,
+    discountValue: discount.value || 0,
+    discount: discountAmount.value,
     ...(isCash.value ? { received: received.value ?? total.value, change: change.value } : {}),
     ...(paymentMethod.value === 'credit' ? { paid: paidNowClamped.value } : {}),
     // The server marks the quotation as accepted and links it to this sale.
@@ -213,6 +220,7 @@ async function confirmPayment() {
   // Straight on to a fresh invoice: no confirmation screen to dismiss.
   cart.value = []
   discount.value = 0
+  discountType.value = 'amount'
   received.value = null
   customerId.value = WALK_IN_ID
   paymentMethod.value = 'cash'
@@ -343,9 +351,30 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
           <div class="flex items-center justify-between gap-2">
             <span class="text-muted">{{ $t('sales.subtotal') }}</span><span class="tabular-nums">{{ money(subtotal) }}</span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-muted">{{ $t('sales.discount') }}</span>
-            <AppNumber v-model="discount" class="input w-30 px-2! py-1.5! text-end tabular-nums" min="0" step="0.01" :max="subtotal" />
+          <div class="flex flex-col gap-1.5">
+            <span class="flex items-center justify-between gap-2">
+              <span class="text-muted">{{ $t('sales.discount') }}</span>
+              <span v-if="discountAmount" class="text-xs text-success tabular-nums">− {{ money(discountAmount) }}</span>
+            </span>
+            <div class="flex items-stretch gap-2">
+              <AppNumber
+                v-model="discount"
+                class="input px-2! py-1.5! text-end tabular-nums"
+                min="0"
+                step="0.01"
+                :max="discountType === 'percent' ? 100 : subtotal"
+                placeholder="0"
+                :aria-label="$t('sales.discount')"
+              />
+              <div class="segmented shrink-0" role="radiogroup" :aria-label="$t('purchases.discountType')">
+                <button type="button" role="radio" :aria-checked="discountType === 'amount'" :class="{ on: discountType === 'amount' }" @click="discountType = 'amount'">
+                  {{ $t('purchases.discountAmount') }}
+                </button>
+                <button type="button" role="radio" :aria-checked="discountType === 'percent'" :class="{ on: discountType === 'percent' }" @click="discountType = 'percent'">
+                  %
+                </button>
+              </div>
+            </div>
           </div>
           <div class="mt-2 flex items-end justify-between gap-2 border-t border-line pt-4">
             <span class="text-muted">{{ $t('common.total') }}</span>

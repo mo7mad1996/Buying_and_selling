@@ -561,5 +561,22 @@
     "savePeriod": "Save period",
     "periodSaved": "Period updated",
     "toDashboard": "Open the dashboard"
+  },
+  "dates": {
+    "period": "Period",
+    "clear": "Clear dates",
+    "previous": "Previous month",
+    "next": "Next month",
+    "presets": "Ready ranges",
+    "quick": {
+      "all": "All",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year"
+    }
   }
 }

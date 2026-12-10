@@ -73,22 +73,10 @@ function submit() {
       </div>
     </fieldset>
 
-    <label class="group relative mt-6 block">
-      <span class="mb-1.5 flex items-center gap-2 text-xs text-muted">
-        <AppIcon name="lucide:calendar" :size="14" />{{ $t("license.validUntil") }}
-      </span>
-      <input
-        v-model="value"
-        type="date"
-        :min="today"
-        required
-        class="block w-full border-0 border-b border-ink/25 bg-transparent pt-1 pb-2.5 text-[15px] text-ink tabular-nums outline-none transition-colors focus:border-ink/40"
-      />
-      <span
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-px scale-x-0 bg-accent transition-transform duration-500 ease-out group-focus-within:scale-x-100 ltr:origin-left rtl:origin-right"
-        aria-hidden="true"
-      />
-    </label>
+    <div class="mt-6 flex flex-col gap-1.5">
+      <span class="text-xs text-muted">{{ $t("license.validUntil") }}</span>
+      <AppDatePicker v-model="value" :min="today" required :aria-label="$t('license.validUntil')" />
+    </div>
 
     <p class="mt-4 mb-0 flex items-center justify-between text-[13px]" aria-live="polite">
       <span class="text-muted">{{ valid ? fmt(endOfDay(value)) : $t("license.pickFuture") }}</span>
