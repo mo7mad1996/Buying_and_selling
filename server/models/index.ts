@@ -166,13 +166,16 @@ export const SupplierPayment = defineModel<Collections['supplier-payments']>(
 )
 
 /**
- * The business this install belongs to. One record only: it is created by the activation flow
- * (the `secret` file) and holds the subscription end (`expired`, Unix ms) and the vendor password.
+ * The organization this install belongs to. One record only: created at server start from the
+ * `secret` file, and holds the subscription end (`expired`, Unix ms) and the vendor password.
  * Not part of MODELS: it never goes through the generic API.
  */
 export const Business = defineModel('Business', 'business', {
-  name: requiredStr,
-  expired: { type: Number, required: true },
+  // Empty until activation fills it in (the initial organization comes from the secret file).
+  name: str,
+  expired: { type: Number, default: 0 },
+  // false while the initial organization waits for /trueemit/new_client; older records count as activated.
+  activated: { type: Boolean, default: true },
   passwordHash: { type: String, required: true },
   logo: str,
   phone: str,

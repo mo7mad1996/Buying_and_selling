@@ -15,9 +15,8 @@ const schema = z.object({
 })
 
 /**
- * POST /api/trueemit/save_client - finishes activation: creates the business with the password
- * from the secret file (stored as a hash) and the subscription end, then deletes the file.
- * Only possible once: while the file exists and no business does.
+ * POST /api/trueemit/save_client - finishes activation: fills the initial organization (created
+ * at startup from the secret file) with its details and subscription end. Only possible once.
  */
 export default defineEventHandler(async (event) => {
   const { password, ...data } = await readValid(event, schema)
@@ -25,8 +24,9 @@ export default defineEventHandler(async (event) => {
   if (state !== 'setup') throw apiError('license', 'Already activated', { state })
   await requireLicensePassword(password)
 
-  const doc = await Business.create({ ...data, passwordHash: await hashPassword(password) })
-  removeSecret()
+  const doc = await Business.findOne().sort({ createdAt: 1 })
+  doc!.set({ ...data, activated: true })
+  await doc!.save()
   forgetBusiness()
-  return { saved: true, business: doc.toJSON() as BusinessInfo }
+  return { saved: true, business: doc!.toJSON() as BusinessInfo }
 })

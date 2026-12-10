@@ -1,11 +1,11 @@
 /**
  * GET /api/trueemit/isvalid - where this install stands, read on every app start.
- * `setup`: secret file present, no business yet (open the activation form).
- * `active` / `expired`: the business and its subscription end.
- * `missing`: no secret file and no business. The install was never activated, so it wipes itself.
+ * `setup`: the initial organization (from the secret file) waits for activation.
+ * `active` / `expired`: the organization and its subscription end.
+ * `missing`: no organization (normally caught at startup): the server stops and removes the project.
  */
 export default defineEventHandler(async () => {
   const { state, business } = await licenseState(true)
-  if (state === 'missing') wipeInstall('no secret file and no business')
+  if (state === 'missing') terminate('no organization')
   return { state, business }
 })

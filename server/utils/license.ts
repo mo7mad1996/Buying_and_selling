@@ -3,26 +3,28 @@ import { join, resolve } from 'node:path'
 import { Business } from '../models'
 
 /**
- * Activation and subscription of this install (same flow as the elfa7s app):
+ * Activation and subscription of this install:
  *
- * 1. A fresh install ships with a `secret` file in the project folder. Its text is the
- *    activation password.
- * 2. While the file is there and no business exists, the dashboard opens the activation
- *    form (/trueemit/new_client): the password from the file, the subscription end and the
- *    business details. Saving creates the business (password stored as a hash) and deletes the file.
- * 3. From then on the business record decides: active until `expired`, then locked until the
+ * 1. When the server starts and no organization exists, it looks for the `secret` file in the
+ *    project folder (its text is the activation password):
+ *    - found: an initial organization is created with that password (stored as a hash) and the
+ *      file is deleted. The organization is not activated yet.
+ *    - missing: the install was copied without activation. The server stops and removes the project.
+ * 2. While the organization is not activated, the dashboard opens the activation form
+ *    (/trueemit/new_client): the password, the subscription end and the organization details.
+ * 3. From then on the organization decides: active until `expired`, then locked until the
  *    period is extended (/trueemit/new_period) with that same password.
- * 4. No file and no business means the install was copied without activation: it wipes itself.
- *    Ten wrong passwords in a row do the same.
+ *    Ten wrong passwords in a row remove the project too.
  */
 
 export type LicenseState = 'setup' | 'active' | 'expired' | 'missing'
 
-/** Public view of the business (no password hash). */
+/** Public view of the organization (no password hash). */
 export interface BusinessInfo {
   id: string
   name: string
   expired: number
+  activated?: boolean
   logo: string
   phone: string
   cr: string
@@ -34,16 +36,14 @@ export interface BusinessInfo {
   updatedAt?: string
 }
 
-/** Fields the business itself can change from Settings. The subscription end is not one of them. */
+/** Fields the organization itself can change from Settings. The subscription end is not one of them. */
 export const BUSINESS_EDITABLE = ['name', 'logo', 'phone', 'cr', 'address', 'website_url', 'tiktok', 'twitter'] as const
 
-/** Wrong passwords allowed in a row before the install wipes itself. */
+/** Wrong passwords allowed in a row before the install removes itself. */
 export const MAX_PASSWORD_ATTEMPTS = 10
 
 const root = () => process.cwd()
 const secretPath = () => resolve(root(), 'secret')
-
-export const secretExists = () => existsSync(secretPath())
 
 function readSecret() {
   try {
@@ -53,7 +53,7 @@ function readSecret() {
   }
 }
 
-export function removeSecret() {
+function removeSecret() {
   try {
     unlinkSync(secretPath())
   } catch (err) {
@@ -61,7 +61,45 @@ export function removeSecret() {
   }
 }
 
-/* ------------------------------------------------ business record (cached briefly: the guard reads it on every API call) */
+/* ------------------------------------------------ startup */
+
+/**
+ * Runs once when the server starts, right after the database connects (plugins/mongo.ts).
+ * No organization: the secret file creates the initial one, or, without the file, the server
+ * stops and the project is removed.
+ */
+export async function bootLicense() {
+  if (await Business.exists({})) {
+    // Already set up: a secret file left behind is no longer needed.
+    if (existsSync(secretPath())) removeSecret()
+    return
+  }
+
+  const secret = existsSync(secretPath()) ? readSecret() : ''
+  if (secret) {
+    await Business.create({ name: '', expired: 0, activated: false, passwordHash: await hashPassword(secret) })
+    removeSecret()
+    forgetBusiness()
+    console.info('[license] initial organization created from the secret file; finish activation in the dashboard')
+    return
+  }
+
+  terminate('no organization and no secret file')
+}
+
+/** Removes the project (deployed copies only, see wipeInstall) and stops the server. */
+export function terminate(reason: string) {
+  const wiped = wipeInstall(reason)
+  if (import.meta.dev && !wiped) {
+    // In development the server keeps running so the code can be fixed; the API stays locked.
+    console.error(`[license] ${reason}: the server would stop here. Add a "secret" file and restart.`)
+    return
+  }
+  console.error(`[license] ${reason}: stopping the server`)
+  setTimeout(() => process.exit(1), 200)
+}
+
+/* ------------------------------------------------ organization record (cached briefly: the guard reads it on every API call) */
 
 let cached: { value: BusinessInfo | null; at: number } | null = null
 const CACHE_MS = 15_000
@@ -74,24 +112,17 @@ export async function getBusiness(fresh = false): Promise<BusinessInfo | null> {
   return value
 }
 
-/** Call after any write to the business record. */
+/** Call after any write to the organization record. */
 export function forgetBusiness() {
   cached = null
 }
 
-/**
- * Where this install stands. Also finishes a half-done activation: when the business exists
- * the secret file is no longer needed and is removed.
- */
+/** Where this install stands. `setup`: the initial organization still waits for activation. */
 export async function licenseState(fresh = false): Promise<{ state: LicenseState; business: BusinessInfo | null }> {
   const business = await getBusiness(fresh)
-  if (secretExists()) {
-    if (!business) return { state: 'setup', business: null }
-    removeSecret()
-  } else if (!business) {
-    return { state: 'missing', business: null }
-  }
-  return { state: Number(business!.expired) > Date.now() ? 'active' : 'expired', business }
+  if (!business) return { state: 'missing', business: null }
+  if (business.activated === false) return { state: 'setup', business: null }
+  return { state: Number(business.expired) > Date.now() ? 'active' : 'expired', business }
 }
 
 /* ------------------------------------------------ password */
@@ -101,28 +132,25 @@ let failures = 0
 export type PasswordCheck = { ok: true } | { ok: false; remaining: number }
 
 /**
- * Checks the activation password: against the secret file while activation is pending,
- * otherwise against the stored hash. Wrong stored-password attempts are counted, and the
- * last allowed one wipes the install.
+ * Checks the password against the stored hash. Wrong attempts are counted once the organization
+ * is activated, and the last allowed one removes the project.
  */
 export async function checkLicensePassword(password: string): Promise<PasswordCheck> {
-  if (secretExists() && !(await getBusiness(true))) {
-    const secret = readSecret()
-    return secret && password === secret ? { ok: true } : { ok: false, remaining: MAX_PASSWORD_ATTEMPTS }
-  }
-
-  const doc = await Business.findOne().sort({ createdAt: 1 }).lean<{ passwordHash?: string }>()
-  if (!doc?.passwordHash) throw apiError('license', 'No business', { state: 'missing' })
+  const doc = await Business.findOne().sort({ createdAt: 1 }).lean<{ passwordHash?: string; activated?: boolean }>()
+  if (!doc?.passwordHash) throw apiError('license', 'No organization', { state: 'missing' })
 
   if (await verifyPassword(password, doc.passwordHash)) {
     failures = 0
     return { ok: true }
   }
+  // Activation (from the secret file) never counts attempts.
+  if (doc.activated === false) return { ok: false, remaining: MAX_PASSWORD_ATTEMPTS }
+
   failures++
   const remaining = Math.max(0, MAX_PASSWORD_ATTEMPTS - failures)
   if (!remaining) {
     failures = 0
-    wipeInstall('too many wrong passwords')
+    terminate('too many wrong passwords')
   }
   return { ok: false, remaining }
 }

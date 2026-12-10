@@ -12,6 +12,8 @@ export default defineNitroPlugin(async () => {
   try {
     await connectMongo()
     await seed()
+    // No organization: create it from the secret file, or stop and remove the project.
+    await bootLicense()
     console.info('[db] connected to MongoDB, database:', mongoose.connection.name)
   } catch (err) {
     console.error('[db] MongoDB is not reachable. Check MONGODB_URI in .env.', err)

@@ -47,12 +47,12 @@ function submit() {
     <div class="mb-2 flex items-center gap-4">
       <button
         type="button"
-        class="group/logo relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-ink/25 bg-surface/70 text-faint transition-colors hover:border-ink/45 hover:text-ink"
+        class="group/logo relative grid h-16 min-w-16 max-w-md place-items-center overflow-hidden rounded-xl border border-dashed border-ink/25 bg-surface/70 text-faint transition-colors hover:border-ink/45 hover:text-ink"
         :aria-label="$t('settings.uploadLogo')"
         :disabled="uploading"
         @click="fileInput?.click()"
       >
-        <img v-if="form.logo" :src="form.logo" alt="" class="size-full object-cover" />
+        <img v-if="form.logo" :src="form.logo" alt="" class="h-16 w-auto max-w-full object-contain" />
         <AppIcon v-else name="lucide:upload" :size="18" />
         <span
           v-if="uploading"
