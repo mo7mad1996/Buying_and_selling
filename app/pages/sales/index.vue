@@ -58,8 +58,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
         :aria-label="$t('sales.payment')"
         :options="[{ value: '', label: $t('sales.allMethods') }, ...PAYMENT_METHODS.map((m) => ({ value: m, label: $t(`sales.methods.${m}`) }))]"
       />
-      <input v-model="from" class="input min-w-0!" type="date" :aria-label="$t('common.from')" />
-      <input v-model="to" class="input min-w-0!" type="date" :aria-label="$t('common.to')" />
+      <DateRangeFilter v-model:from="from" v-model:to="to" />
       <div class="segmented" role="group" :aria-label="$t('sales.discount')">
         <button :class="{ on: !discounted }" @click="discounted = false">{{ $t('common.all') }}</button>
         <button :class="{ on: discounted }" @click="discounted = true">{{ $t('sales.withDiscount') }}</button>

@@ -103,7 +103,7 @@ const logoOk = ref(true);
         class="grid size-8.5 shrink-0 place-items-center rounded-full bg-paper font-semibold"
         >{{ user?.name?.[0] }}</span
       >
-      <div class="flex min-w-0 flex-col leading-tight text-start">
+      <div class="flex min-w-0 flex-col leading-tight text-end">
         <strong class="truncate text-[15px] font-semibold">{{
           user?.name
         }}</strong>

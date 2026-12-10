@@ -19,9 +19,9 @@ function onScan(code: string) {
   if (p) productId.value = p.id
 }
 
-/* range: "to" starts at tomorrow so today's moves are always inside it */
+/* empty bounds: every move, up to now */
 const from = ref('')
-const to = ref(dayISO(1))
+const to = ref('')
 
 type Kind = 'sale' | 'saleReturn' | 'purchase' | 'purchaseReturn'
 interface Move {
@@ -112,8 +112,7 @@ const BADGE: Record<Kind, string> = { sale: 'red', saleReturn: 'amber', purchase
         />
         <ScanButton @scan="onScan" />
       </div>
-      <input v-model="from" class="input min-w-0!" type="date" :aria-label="$t('common.from')" />
-      <input v-model="to" class="input min-w-0!" type="date" :aria-label="$t('common.to')" />
+      <DateRangeFilter v-model:from="from" v-model:to="to" />
     </div>
 
     <div v-if="!product" class="card empty-row">{{ $t('movement.empty') }}</div>

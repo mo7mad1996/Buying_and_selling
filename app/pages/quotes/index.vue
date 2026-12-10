@@ -264,8 +264,8 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
           </datalist>
         </label>
         <label class="field"><span>{{ $t('common.phone') }}</span><input v-model="form.phone" class="input" dir="ltr" /></label>
-        <label class="field"><span>{{ $t('common.date') }}</span><input v-model="form.date" class="input" type="date" required /></label>
-        <label class="field"><span>{{ $t('quotes.validUntil') }}</span><input v-model="form.validUntil" class="input" type="date" :min="form.date" required /></label>
+        <div class="field"><span>{{ $t('common.date') }}</span><AppDatePicker v-model="form.date" required :aria-label="$t('common.date')" /></div>
+        <div class="field"><span>{{ $t('quotes.validUntil') }}</span><AppDatePicker v-model="form.validUntil" :min="form.date" required :aria-label="$t('quotes.validUntil')" /></div>
 
         <div class="full"><LineItemsEditor v-model="form.items" price-field="salePrice" /></div>
 

@@ -393,10 +393,10 @@ const title = computed(() =>
         <!-- ============ Right: summary ============ -->
         <aside class="sticky top-21 flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
           <div class="flex flex-col gap-4 p-5">
-            <label class="field">
+            <div class="field">
               <span>{{ $t('common.date') }}</span>
-              <input v-model="form.date" class="input" type="date" required />
-            </label>
+              <AppDatePicker v-model="form.date" required :aria-label="$t('common.date')" />
+            </div>
             <label class="field">
               <span>{{ $t('common.notes') }}</span>
               <textarea v-model="form.notes" class="input" rows="2" />
