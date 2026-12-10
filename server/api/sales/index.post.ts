@@ -1,11 +1,14 @@
 import { z } from 'zod'
-import { PAYMENT_METHODS, WALK_IN_ID, round2, sumItems, type Changes } from '#shared/models'
+import { PAYMENT_METHODS, WALK_IN_ID, purchaseDiscount, round2, sumItems, type Changes } from '#shared/models'
 import { Customer, Quote, Sale } from '../../models'
 
 const schema = z.object({
   customerId: zId.default(WALK_IN_ID),
   paymentMethod: z.enum(PAYMENT_METHODS as [string, ...string[]]),
   items: zLineItems,
+  // A fixed amount or a percentage of the subtotal; `discount` alone (older clients) is an amount.
+  discountType: z.enum(['amount', 'percent']).optional(),
+  discountValue: zMoney.optional(),
   discount: zMoney.default(0),
   received: zMoney.optional(),
   paid: zMoney.optional(),
@@ -26,7 +29,9 @@ export default defineEventHandler(async (event) => {
   if (!(await Customer.exists({ _id: body.customerId }))) throw apiError('not-found', 'Customer not found')
 
   const subtotal = round2(sumItems(body.items))
-  const discount = Math.min(body.discount, subtotal)
+  const discountType = body.discountType ?? 'amount'
+  const discountValue = body.discountValue ?? body.discount
+  const discount = purchaseDiscount(subtotal, discountType, discountValue)
   const total = round2(subtotal - discount)
   // Credit sales may take a part payment now; everything else is paid in full.
   const paid = credit ? Math.min(total, body.paid ?? 0) : undefined
@@ -40,6 +45,8 @@ export default defineEventHandler(async (event) => {
     paymentMethod: body.paymentMethod,
     items: body.items,
     subtotal,
+    discountType,
+    discountValue,
     discount,
     total,
     received,

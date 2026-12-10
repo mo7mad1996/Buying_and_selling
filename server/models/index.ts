@@ -100,6 +100,8 @@ export const Sale = defineModel<Collections['sales']>(
     paymentMethod: { type: String, enum: ['cash', 'bank', 'vodafone', 'credit'], required: true },
     items: { type: [lineItemSchema], default: [] },
     subtotal: money,
+    discountType: { type: String, enum: ['amount', 'percent'], default: 'amount' },
+    discountValue: money,
     discount: money,
     total: money,
     received: Number,

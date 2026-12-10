@@ -111,6 +111,9 @@ export interface Sale extends Entity {
   paymentMethod: PaymentMethod
   items: LineItem[]
   subtotal: number
+  /** How the cashier entered the discount; `discount` is the resulting amount. */
+  discountType?: DiscountType
+  discountValue?: number
   discount: number
   total: number
   /** Cash handed over by the customer, and the change given back (cash sales only). */
