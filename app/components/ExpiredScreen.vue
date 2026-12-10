@@ -56,14 +56,21 @@ const logoOk = ref(true);
         <strong>{{ pharmacy ? date(pharmacy.expired) : "" }}</strong>
       </div>
 
-      <a
-        class="btn"
-        href="https://trueemit.dev/contact"
-        target="_blank"
-        rel="noopener"
-      >
-        {{ $t("expired.contact") }}
-      </a>
+      <div class="flex w-full flex-wrap gap-2">
+        <NuxtLink class="btn flex-1 justify-center" to="/trueemit/new_period">
+          <AppIcon name="lucide:calendar-clock" :size="16" />{{
+            $t("expired.renew")
+          }}
+        </NuxtLink>
+        <a
+          class="tool flex-1 justify-center"
+          href="https://trueemit.dev/contact"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ $t("expired.contact") }}
+        </a>
+      </div>
     </div>
   </div>
 </template>

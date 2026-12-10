@@ -1,8 +1,7 @@
+/** The business this install belongs to, stored in our own database (see server/utils/license.ts). */
 export interface Pharmacy {
-  _id: string;
+  id: string;
   name: string;
-  branchName: string;
-  dashboardUrl?: string;
   /** Subscription end as a Unix timestamp in milliseconds. */
   expired: number;
   logo?: string;
@@ -12,14 +11,11 @@ export interface Pharmacy {
   website_url?: string;
   tiktok?: string;
   twitter?: string;
-  notes?: string;
-  subscriptionType?: string;
   createdAt?: string;
   updatedAt?: string;
-  expiryDate?: string;
 }
 
-/** Fields the public POST endpoint accepts; anything else is dropped server-side. */
+/** Fields Settings can change; the subscription end only changes through /trueemit/new_period. */
 export const PHARMACY_EDITABLE = [
   "name",
   "logo",
@@ -35,29 +31,24 @@ export type PharmacyEditable = Pick<
   (typeof PHARMACY_EDITABLE)[number]
 >;
 
+/**
+ * idle/loading: not known yet. ready: business loaded (check isExpired).
+ * setup: activation pending (secret file present). not-found: never activated. error: server unreachable.
+ */
 export type BootStatus =
   | "idle"
   | "loading"
   | "ready"
-  | "invalid"
+  | "setup"
   | "not-found"
   | "error";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-function endpoint(baseUrl: string, branch: string) {
-  return `${baseUrl.replace(/\/+$/, "")}/api/pharmacies/by-branch/${encodeURIComponent(branch)}`;
-}
+type LicenseState = "setup" | "active" | "expired" | "missing";
 
 export function usePharmacy() {
-  const config = useRuntimeConfig().public;
   const pharmacy = useState<Pharmacy | null>("pharmacy", () => null);
   const status = useState<BootStatus>("pharmacy:status", () => "idle");
   const now = useState<number>("pharmacy:now", () => Date.now());
-
-  const branch = String(config.branch || "")
-    .trim()
-    .toLowerCase();
 
   const isExpired = computed(
     () => !!pharmacy.value && now.value >= Number(pharmacy.value.expired),
@@ -71,35 +62,32 @@ export function usePharmacy() {
       : 0,
   );
 
+  /** Reads the activation state and the business from our server. */
   async function load() {
-    if (!SLUG.test(branch)) {
-      status.value = "invalid";
-      return;
-    }
     status.value = "loading";
     try {
-      const res = await $fetch<{ item: Pharmacy }>(
-        endpoint(config.trueemitUrl, branch),
-        { cache: "no-store" },
+      const res = await api<{ state: LicenseState; business: Pharmacy | null }>(
+        "/trueemit/isvalid",
       );
-      pharmacy.value = res.item;
+      pharmacy.value = res.business;
       now.value = Date.now();
-      status.value = "ready";
-    } catch (e: any) {
       status.value =
-        e?.statusCode === 404 || e?.response?.status === 404
-          ? "not-found"
-          : "error";
+        res.state === "setup"
+          ? "setup"
+          : res.state === "missing"
+            ? "not-found"
+            : "ready";
+    } catch {
+      status.value = "error";
     }
   }
 
-  /** Upload a logo to the TRUEEMIT file store under `{branch}/logos`. Returns the public URL. */
+  /** Saves an image in the project's uploads folder. Returns its URL. */
   async function uploadLogo(file: File) {
     const form = new FormData();
     form.append("file", file);
-    const res = await $fetch<{ url: string }>(config.uploadUrl, {
+    const res = await api<{ url: string }>("/trueemit/upload", {
       method: "POST",
-      query: { dir: `${branch}/logos` },
       body: form,
     });
     return res.url;
@@ -109,11 +97,11 @@ export function usePharmacy() {
     const body: Record<string, string> = {};
     for (const key of PHARMACY_EDITABLE)
       if (data[key] !== undefined) body[key] = String(data[key] ?? "");
-    const res = await $fetch<{ item?: Pharmacy }>(
-      endpoint(config.trueemitUrl, branch),
-      { method: "POST", body },
-    );
-    pharmacy.value = res?.item ?? ({ ...pharmacy.value, ...body } as Pharmacy);
+    const res = await api<{ item: Pharmacy }>("/trueemit/shop", {
+      method: "PATCH",
+      body,
+    });
+    pharmacy.value = res.item;
     return pharmacy.value;
   }
 
@@ -127,7 +115,6 @@ export function usePharmacy() {
   return {
     pharmacy,
     status,
-    branch,
     isExpired,
     daysLeft,
     load,

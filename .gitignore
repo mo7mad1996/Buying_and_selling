@@ -30,3 +30,9 @@ logs
 .cert
 .data
 scripts
+
+# Activation password of a fresh install (read once, then deleted by the app)
+/secret
+
+# Logos uploaded from the dashboard
+/uploads/

@@ -57,7 +57,7 @@ const fileInput = ref<HTMLInputElement>()
 async function onLogo(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
-  if (file.size > 4.5 * 1024 * 1024) return (orgMsg.value = { ok: false, text: 'settings.tooLarge' })
+  if (file.size > 5 * 1024 * 1024) return (orgMsg.value = { ok: false, text: 'settings.tooLarge' })
   uploading.value = true
   orgMsg.value = null
   try {
@@ -249,11 +249,11 @@ const onLeave = (el: Element, done: () => void) => gsap.to(el, { opacity: 0, dur
             <div class="flex items-center gap-2 gap-4">
               <img v-if="org.logo" :src="org.logo" alt="" class="size-14 rounded-xl border border-line object-cover" />
               <span v-else class="size-14 rounded-xl border border-line grid place-items-center bg-surface text-faint"><AppIcon name="lucide:upload" /></span>
-              <!-- Any image: image/* plus formats some systems don't classify as images in the picker -->
+              <!-- The image types the server accepts (server/api/trueemit/upload.post.ts) -->
               <input
                 ref="fileInput"
                 type="file"
-                accept="image/*,.png,.jpg,.jpeg,.jfif,.gif,.webp,.avif,.svg,.bmp,.ico,.tif,.tiff,.heic,.heif"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/x-icon,.png,.jpg,.jpeg,.jfif,.webp,.gif,.avif,.bmp,.ico"
                 hidden
                 @change="onLogo"
               />

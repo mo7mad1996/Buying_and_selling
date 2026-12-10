@@ -4,9 +4,9 @@
   so receipts print straight to the default printer without the print dialog.
 
 .DESCRIPTION
-  1. Builds the app if there is no build yet (or when -Build is passed).
-  2. Starts the production server on http://localhost:<Port>, with trueemit.dev
-     requests routed through it (trueemit.dev does not allow localhost directly).
+  1. Builds the app if there is no build yet (or when -Build is passed). A deployed copy
+     (made by install.bat) has no source code left, only the build, so it never rebuilds.
+  2. Starts the production server on http://localhost:<Port>.
   3. Opens the browser in app mode with --kiosk-printing, using its own profile so the
      flag works even if your normal browser is already open.
   4. Turns on automatic receipt printing in that browser (80 mm paper, or -Paper 58 / -Paper a4).
@@ -50,7 +50,11 @@ $probeUrl = "http://127.0.0.1:$Port"
 function Write-Step($text) { Write-Host "  > $text" -ForegroundColor Cyan }
 
 # ---------------------------------------------------------------- build
-if ($Build -or -not (Test-Path $serverEntry)) {
+$hasSource = Test-Path (Join-Path $root 'nuxt.config.ts')
+if (-not $hasSource -and -not (Test-Path $serverEntry)) {
+  throw 'The build (.output) is missing and there is no source code to build it. Run install.bat from a fresh copy.'
+}
+if ($hasSource -and ($Build -or -not (Test-Path $serverEntry))) {
   Write-Step 'Building the app (npm run build)...'
   & npm run build
   if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
@@ -77,7 +81,6 @@ function Start-AppServer([int]$p, [string]$bindHost, [hashtable]$extraEnv) {
   $env:PORT = "$p"
   $env:HOST = $bindHost
   $env:NITRO_HOST = $bindHost
-  $env:NUXT_PUBLIC_TRUEEMIT_URL = '/__trueemit'
   $env:NUXT_PUBLIC_LAN_URL = if ($lanUrl) { $lanUrl } else { '' }
   $env:NITRO_SSL_CERT = $null; $env:NITRO_SSL_KEY = $null
   foreach ($k in $extraEnv.Keys) { Set-Item "env:$k" $extraEnv[$k] }
@@ -111,7 +114,10 @@ if (Test-Server) {
 
   if ($lanUrl) {
     Write-Step "Starting the secure network server at $lanUrl..."
-    $certDir = (& node (Join-Path $PSScriptRoot 'lan-cert.mjs') $lanIp | Select-Object -Last 1)
+    # install.bat bundles the certificate script into lan-cert.cjs, so it runs without node_modules.
+    $certScript = Join-Path $PSScriptRoot 'lan-cert.cjs'
+    if (-not (Test-Path $certScript)) { $certScript = Join-Path $PSScriptRoot 'lan-cert.mjs' }
+    $certDir = (& node $certScript $lanIp | Select-Object -Last 1)
     if ($LASTEXITCODE -ne 0 -or -not $certDir) { throw 'Could not create the network certificate.' }
     $lanServer = Start-AppServer $HttpsPort '0.0.0.0' @{
       NITRO_SSL_CERT = [IO.File]::ReadAllText((Join-Path $certDir 'cert.pem'))

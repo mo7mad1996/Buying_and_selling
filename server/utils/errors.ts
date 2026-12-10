@@ -18,6 +18,8 @@ export type ApiErrorCode =
   | 'insufficient'
   | 'locked'
   | 'in-use'
+  | 'license'
+  | 'too-large'
 
 const STATUS: Record<ApiErrorCode, number> = {
   unauthorized: 401,
@@ -32,6 +34,9 @@ const STATUS: Record<ApiErrorCode, number> = {
   insufficient: 422,
   locked: 409,
   'in-use': 409,
+  // No active subscription (activation pending or expired); data.state says which.
+  license: 403,
+  'too-large': 413,
 }
 
 export function apiError(code: ApiErrorCode, message: string = code, data: Record<string, unknown> = {}) {

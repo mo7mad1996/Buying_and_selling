@@ -165,6 +165,24 @@ export const SupplierPayment = defineModel<Collections['supplier-payments']>(
   [{ supplierId: 1 }],
 )
 
+/**
+ * The business this install belongs to. One record only: it is created by the activation flow
+ * (the `secret` file) and holds the subscription end (`expired`, Unix ms) and the vendor password.
+ * Not part of MODELS: it never goes through the generic API.
+ */
+export const Business = defineModel('Business', 'business', {
+  name: requiredStr,
+  expired: { type: Number, required: true },
+  passwordHash: { type: String, required: true },
+  logo: str,
+  phone: str,
+  cr: str,
+  address: str,
+  website_url: str,
+  tiktok: str,
+  twitter: str,
+})
+
 /** Sequential invoice numbers, one counter per collection. */
 export const Counter = defineModel<{ id: string; seq: number }>('Counter', 'counters', { seq: { type: Number, default: 0 } })
 

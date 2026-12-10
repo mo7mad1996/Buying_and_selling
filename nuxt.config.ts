@@ -30,32 +30,13 @@ export default defineNuxtConfig({
     adminUsername: process.env.ADMIN_USERNAME,
     adminPassword: process.env.ADMIN_PASSWORD,
     public: {
-      // Read from .env. Can be overridden at runtime with NUXT_PUBLIC_*.
-      branch: process.env.BRANCH || "",
-      trueemitUrl: process.env.TRUEEMIT_URL || "https://trueemit.dev", // pharmacy by-branch endpoints
-      uploadUrl:
-        process.env.UPLOAD_URL || "https://api.trueemit.dev/cars/images",
       // Set by start.bat (NUXT_PUBLIC_LAN_URL) so Settings can show a link/QR for phones on the LAN.
       lanUrl: "",
     },
   },
 
-  // trueemit.dev only sends CORS headers to *.trueemit.dev origins, so on localhost
-  // the pharmacy endpoints are reached through the dev server instead.
-  $development: {
-    runtimeConfig: { public: { trueemitUrl: "/__trueemit" } },
-    nitro: {
-      devProxy: {
-        "/__trueemit": { target: "https://trueemit.dev", changeOrigin: true },
-      },
-    },
-  },
-
-  // Same proxy for the built server, used when the app runs locally (e.g. the kiosk script).
-  // It only takes effect when NUXT_PUBLIC_TRUEEMIT_URL=/__trueemit is set at runtime.
-  $production: {
-    routeRules: { "/__trueemit/**": { proxy: "https://trueemit.dev/**" } },
-  },
+  // The business record, activation (the `secret` file) and uploaded logos are all local:
+  // see server/utils/license.ts. Nothing is fetched from trueemit.dev.
 
   app: {
     head: {

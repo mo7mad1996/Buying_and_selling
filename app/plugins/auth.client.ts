@@ -5,6 +5,9 @@
  */
 export default defineNuxtPlugin(async () => {
   const { restore, isLoggedIn } = useAuth()
+  const { status, isExpired } = usePharmacy()
+  // The API is closed until the install is activated and while the subscription is over.
+  if (status.value !== 'ready' || isExpired.value) return
   await restore()
 
   let last = Date.now()

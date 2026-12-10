@@ -7,12 +7,6 @@ const reload = () => window.location.reload();
 
 const content = computed(() => {
   switch (props.status) {
-    case "invalid":
-      return {
-        title: "boot.invalidTitle",
-        body: "boot.invalidBody",
-        retry: false,
-      };
     case "not-found":
       return {
         title: "boot.notFoundTitle",

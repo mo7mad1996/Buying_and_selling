@@ -9,8 +9,16 @@ export interface Mutation<T> {
 
 /** Error code from the API (`data.code`), e.g. "too-much", or "network" when the server can't be reached. */
 export function apiErrorCode(err: unknown): string {
-  if (err instanceof FetchError) return (err.data as { code?: string } | undefined)?.code ?? (err.response ? 'invalid' : 'network')
+  if (err instanceof FetchError) return (apiErrorData(err).code as string | undefined) ?? (err.response ? 'invalid' : 'network')
   return 'invalid'
+}
+
+/** Extra details the API sent with an error (`data`), e.g. `{ code: 'wrong-password', remaining: 7 }`. */
+export function apiErrorData(err: unknown): Record<string, unknown> {
+  if (!(err instanceof FetchError)) return {}
+  // Nitro wraps them: the response body is `{ statusCode, message, data: { code, ... } }`.
+  const body = (err.data ?? {}) as { code?: string; data?: Record<string, unknown> }
+  return body.data && typeof body.data === 'object' ? body.data : body
 }
 
 /**

@@ -2,6 +2,9 @@
 import gsap from "gsap";
 
 const { pharmacy, status, isExpired, load, startClock } = usePharmacy();
+const route = useRoute();
+// Activation and renewal pages stay reachable while the dashboard itself is locked.
+const licensePage = computed(() => route.path.startsWith("/trueemit/"));
 const { locale, locales } = useI18n();
 
 const dir = computed(
@@ -18,8 +21,8 @@ useHead({
 });
 
 let stopClock: (() => void) | undefined;
-onMounted(async () => {
-  await load();
+// The state is read by plugins/0.license.client.ts before the first route; the clock keeps expiry live.
+onMounted(() => {
   stopClock = startClock();
 });
 onBeforeUnmount(() => stopClock?.());
@@ -47,9 +50,13 @@ const pageTransition = {
 
 <template>
   <NuxtRouteAnnouncer />
-  <!-- The app is only mounted for a known, active subscription. -->
-  <BootScreen v-if="status !== 'ready'" :status="status" @retry="load" />
-  <ExpiredScreen v-else-if="isExpired" />
+  <!-- The app is only mounted for a known, active subscription (or the activation/renewal pages). -->
+  <BootScreen
+    v-if="status !== 'ready' && status !== 'setup'"
+    :status="status"
+    @retry="load"
+  />
+  <ExpiredScreen v-else-if="isExpired && !licensePage" />
   <NuxtLayout v-else>
     <NuxtPage :transition="pageTransition" />
   </NuxtLayout>
