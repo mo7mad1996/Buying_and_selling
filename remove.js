@@ -53,7 +53,7 @@ const files = [
 ]
 
 // leftover extracted folders from a downloaded zip: <repo>-<branch>
-for (const name of readdirSync(root)) if (/^pharmacy-/i.test(name)) files.push(name)
+for (const name of readdirSync(root)) if (/^Buying_and_selling-/i.test(name) || name === '.update' || name === 'update.zip') files.push(name)
 
 for (const name of files) {
   const path = join(root, name)

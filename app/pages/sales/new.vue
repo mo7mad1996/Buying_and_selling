@@ -8,7 +8,7 @@ definePageMeta({ permission: 'sales_create' })
 
 const { t } = useI18n()
 const { user, can } = useAuth()
-const { products, customers, createSale, findByCode, quotes } = useDb()
+const { products, customers, createSale, quotes } = useDb()
 const { money, num } = useFormat()
 const { autoPrint, printReceipt } = useReceipt()
 
@@ -18,19 +18,11 @@ const paymentMethod = ref<PaymentMethod>('cash')
 const discount = ref(0)
 const discountType = ref<DiscountType>('amount')
 const cart = ref<LineItem[]>([])
-const query = ref('')
 const error = ref('')
 // The last saved invoice, shown briefly in a toast while the next one starts.
 const lastSale = ref<Sale | null>(null)
 let toastTimer: number | undefined
-const searchInput = ref<HTMLInputElement>()
-
-/* ------------------------------------------------ search: nothing shows until the user types */
-const results = computed(() => {
-  const s = query.value.trim().toLowerCase()
-  if (!s) return []
-  return products.items.value.filter((p) => p.name.toLowerCase().includes(s) || p.code.toLowerCase().includes(s)).slice(0, 8)
-})
+const search = ref<{ focus: (o?: FocusOptions) => void }>()
 
 const inCart = (id: string) => cart.value.find((l) => l.productId === id)?.qty ?? 0
 
@@ -41,37 +33,11 @@ function add(productId: string) {
   const line = cart.value.find((l) => l.productId === p.id)
   if (line) line.qty++
   else cart.value.unshift({ productId: p.id, qty: 1, price: p.salePrice })
-  query.value = ''
   focusQty(p.id)
   nextTick(() => {
     const row = document.querySelector(`[data-line="${p.id}"]`)
     if (row) gsap.fromTo(row, { backgroundColor: 'rgba(32,125,255,0.14)' }, { backgroundColor: 'rgba(32,125,255,0)', duration: 0.9 })
   })
-}
-
-// Enter with nothing highlighted: an exact code (scanner) adds straight away, anything else is not found.
-function onEnter() {
-  const exact = findByCode(query.value)
-  if (exact) return add(exact.id)
-  if (query.value.trim()) error.value = t('sales.codeNotFound', { code: query.value.trim() })
-}
-
-// The suggestions' values are product ids: choosing one adds it instead of writing the id into the field.
-// A scanner types the whole code then Enter, so an exact code wins over whatever is highlighted.
-function onSearchChange(value: string, details: AutocompleteValueChangeDetails) {
-  if (details.reason === 'item-press') {
-    details.cancel()
-    add(findByCode(query.value)?.id ?? details.item?.value ?? value)
-    return
-  }
-  if (details.reason === 'list-navigation') return details.cancel()
-  query.value = value
-}
-
-// Phone camera: a scanned code behaves exactly like a code typed by a scanner.
-function onCameraScan(code: string) {
-  query.value = code
-  onEnter()
 }
 
 // "/" focuses the search from anywhere on the page, like most command bars.
@@ -89,12 +55,12 @@ function onGlobalKey(e: KeyboardEvent) {
   const typing = (e.target as HTMLElement)?.closest('input, textarea, select')
   if (e.key === '/' && !typing) {
     e.preventDefault()
-    searchInput.value?.focus()
+    search.value?.focus()
   }
 }
 // Keep the cursor in the search so a QR/barcode scanner can type into it at any time.
 // The page transition runs first, so focus once it has settled.
-const refocus = () => nextTick(() => searchInput.value?.focus({ preventScroll: true }))
+const refocus = () => nextTick(() => search.value?.focus({ preventScroll: true }))
 // Opened from a quotation (?quote=id): start with its items and agreed prices.
 const route = useRoute()
 const router = useRouter()
@@ -254,38 +220,13 @@ const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : c
       <!-- ============ Left: search and invoice lines ============ -->
       <section class="flex min-w-0 flex-col gap-4">
         <!-- Command bar -->
-        <Autocomplete :value="query" :filter="false" auto-highlight loop :modal="false" @value-change="onSearchChange" @submit="(_v: string, d: { event?: Event }) => { d.event?.preventDefault(); onEnter() }">
-          <div class="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
-            <AppIcon name="lucide:search" :size="20" class="shrink-0 text-muted" />
-            <AutocompleteInput
-              :ref="(c: any) => (searchInput = c?.$el ?? c)"
-              class="h-auto! min-w-0 flex-1 border-0! bg-transparent! px-0! py-4 text-[16px]! text-ink outline-none! placeholder:text-faint"
-              :placeholder="$t('sales.searchHint')"
-              :aria-label="$t('sales.searchHint')"
-              autocomplete="off"
-              autofocus
-              @keydown.esc="query = ''"
-            />
-            <ScanButton @scan="onCameraScan" />
-            <kbd v-if="!query" class="hidden shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-muted sm:inline">/</kbd>
-            <button v-else type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="lucide:x" :size="16" /></button>
-          </div>
-
-          <AutocompleteContent class="sale-results">
-            <AutocompleteEmpty class="px-4 py-5 text-center text-muted">{{ $t('sales.noResults', { q: query.trim() }) }}</AutocompleteEmpty>
-            <AutocompleteList>
-              <AutocompleteItem v-for="p in results" :key="p.id" :value="p.id" :label="p.name" class="sale-result">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate font-medium text-ink">{{ p.name }}</span>
-                  <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
-                </span>
-                <span v-if="inCart(p.id)" class="badge blue tabular-nums">× {{ num(inCart(p.id)) }}</span>
-                <strong class="shrink-0 tabular-nums">{{ money(p.salePrice) }}</strong>
-              </AutocompleteItem>
-            </AutocompleteList>
-          </AutocompleteContent>
-        </Autocomplete>
+        <ProductSearch
+          ref="search"
+          :count="inCart"
+          autofocus
+          @pick="add"
+          @missing="(code) => (error = t('sales.codeNotFound', { code }))"
+        />
 
         <p v-if="error" class="error-box m-0" role="alert">{{ error }}</p>
 

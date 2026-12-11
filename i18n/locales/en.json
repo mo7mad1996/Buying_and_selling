@@ -89,7 +89,8 @@
     "customers_create": "Add customers",
     "customers_edit": "Edit and delete customers",
     "customers_pay": "Collect customer payments",
-    "products_movement": "View item movement"
+    "products_movement": "View item movement",
+    "app_update": "Update the app to the latest version"
   },
   "auth": {
     "subtitle": "Sign in to your dashboard",
@@ -249,7 +250,8 @@
     },
     "filterLow": "Running low",
     "filterOut": "Out of stock",
-    "category": "Category"
+    "category": "Category",
+    "supplierItems": "Products from {name}"
   },
   "suppliers": {
     "title": "Suppliers",
@@ -578,5 +580,18 @@
       "lastMonth": "Last month",
       "thisYear": "This year"
     }
+  },
+  "update": {
+    "button": "Update app",
+    "title": "Update to the latest version?",
+    "description": "The latest version will be downloaded and installed, then the app restarts. Your data, settings and logo stay as they are. Keep the app open until it finishes.",
+    "confirm": "Update now",
+    "retry": "Try again",
+    "downloading": "Downloading the update...",
+    "installing": "Installing the update",
+    "installingHint": "This can take a few minutes. The page opens again by itself when it is done.",
+    "failed": "Update failed: {reason}",
+    "source": "This is a source copy, not an installed one, so it cannot be updated from here.",
+    "dev": "Development mode: nothing changed (branch {branch})."
   }
 }

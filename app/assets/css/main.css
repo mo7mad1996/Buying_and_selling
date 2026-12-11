@@ -251,6 +251,31 @@
   }
 
   /* New sale: product search suggestions (ui-sdk Autocomplete). The highlighted row must read at a glance. */
+  /* AppUpdate: the ui-sdk alert dialog that confirms installing the latest version */
+  .update-backdrop {
+    @apply fixed inset-0 z-[90] bg-ink/30 backdrop-blur-[2px];
+  }
+  .update-dialog {
+    @apply fixed top-1/2 left-1/2 z-[91] flex w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-2xl border border-line bg-card p-6 text-ink shadow-overlay;
+  }
+
+  /* ProductSearch: the command bar that finds products by name or code */
+  .product-search {
+    @apply flex items-center gap-3 rounded-2xl border border-line bg-card px-4 shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10;
+  }
+  .product-search[data-size="sm"] {
+    @apply gap-2 rounded-xl bg-surface py-1.5 ps-3.5 pe-1.5 shadow-none focus-within:ring-3 focus-within:ring-accent/15;
+  }
+  .product-search .product-search-input {
+    @apply m-0 h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-4 text-[16px] text-ink shadow-none outline-none placeholder:text-faint;
+  }
+  .product-search[data-size="sm"] .product-search-input {
+    @apply py-1.5 text-sm leading-5;
+  }
+  .product-search-kbd {
+    @apply hidden shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-muted sm:inline;
+  }
+
   .sale-results {
     @apply z-50 max-h-[min(420px,var(--available-height))] min-w-(--anchor-width) rounded-xl border-line bg-card p-1.5 shadow-overlay;
   }

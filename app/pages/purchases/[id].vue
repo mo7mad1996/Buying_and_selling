@@ -8,7 +8,7 @@ definePageMeta({ permission: 'purchases_manage' })
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { purchases, suppliers, products, savePurchase, supplierStats, findByCode } = useDb()
+const { purchases, suppliers, products, savePurchase, supplierStats } = useDb()
 const { money, num } = useFormat()
 const { can } = useAuth()
 const { printPurchase } = useReceipt()
@@ -79,15 +79,7 @@ const itemsCount = computed(() => form.items.reduce((s, l) => s + l.qty, 0))
 const isReturn = computed(() => form.type === 'return')
 
 /* ------------------------------------------------ product search (code or name) */
-const query = ref('')
-const active = ref(0)
-const searchInput = ref<HTMLInputElement>()
-const results = computed(() => {
-  const s = query.value.trim().toLowerCase()
-  if (!s) return []
-  return products.items.value.filter((p) => p.name.toLowerCase().includes(s) || p.code.toLowerCase().includes(s)).slice(0, 8)
-})
-watch(query, () => (active.value = 0))
+const search = ref<{ focus: (o?: FocusOptions) => void }>()
 
 function add(productId: string) {
   const p = products.get(productId)
@@ -96,7 +88,6 @@ function add(productId: string) {
   const line = form.items.find((l) => l.productId === p.id)
   if (line) line.qty++
   else form.items.unshift({ productId: p.id, qty: 1, price: p.purchasePrice })
-  query.value = ''
   nextTick(() => {
     const qty = document.querySelector<HTMLInputElement>(`[data-qty="${p.id}"]`)
     qty?.focus()
@@ -105,19 +96,7 @@ function add(productId: string) {
     if (row) gsap.fromTo(row, { backgroundColor: 'rgba(32,125,255,0.14)' }, { backgroundColor: 'rgba(32,125,255,0)', duration: 0.9 })
   })
 }
-function onEnter() {
-  const exact = findByCode(query.value)
-  if (exact) return add(exact.id)
-  const pick = results.value[active.value]
-  if (pick) return add(pick.id)
-  if (query.value.trim()) error.value = t('sales.codeNotFound', { code: query.value.trim() })
-}
-const move = (step: number) => results.value.length && (active.value = (active.value + step + results.value.length) % results.value.length)
-function onCameraScan(code: string) {
-  query.value = code
-  onEnter()
-}
-const refocus = () => nextTick(() => searchInput.value?.focus())
+const refocus = () => nextTick(() => search.value?.focus())
 
 const setQty = (l: LineItem, v: number) => (l.qty = Math.max(1, Math.floor(v) || 1))
 const setPrice = (l: LineItem, v: number) => (l.price = Math.max(0, +v || 0))
@@ -125,10 +104,6 @@ function removeLine(id: string) {
   form.items = form.items.filter((l) => l.productId !== id)
   refocus()
 }
-
-const onResultsEnter = (el: Element, done: () => void) =>
-  gsap.fromTo(el, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.25, ease: 'power2.out', onComplete: done })
-const onResultsLeave = (el: Element, done: () => void) => gsap.to(el, { height: 0, opacity: 0, duration: 0.15, onComplete: done })
 
 /* ------------------------------------------------ save */
 function validate() {
@@ -265,55 +240,15 @@ const title = computed(() =>
             </div>
           </div>
 
-          <!-- Command bar -->
-          <div class="overflow-hidden rounded-2xl border border-line bg-card shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
-            <div class="flex items-center gap-3 px-4">
-              <AppIcon name="lucide:search" :size="20" class="shrink-0 text-muted" />
-              <input
-                ref="searchInput"
-                v-model="query"
-                class="min-w-0 flex-1 border-0 bg-transparent py-4 text-[16px] text-ink outline-none placeholder:text-faint"
-                :placeholder="$t('sales.searchHint')"
-                autocomplete="off"
-                role="combobox"
-                aria-autocomplete="list"
-                :aria-expanded="results.length > 0"
-                aria-controls="purchase-results"
-                @keydown.enter.prevent="onEnter"
-                @keydown.down.prevent="move(1)"
-                @keydown.up.prevent="move(-1)"
-                @keydown.esc="query = ''"
-              />
-              <ScanButton @scan="onCameraScan" />
-              <button v-if="query" type="button" class="icon-btn shrink-0" :aria-label="$t('common.close')" @click="query = ''; refocus()"><AppIcon name="lucide:x" :size="16" /></button>
-            </div>
-            <Transition :css="false" @enter="onResultsEnter" @leave="onResultsLeave">
-              <div v-if="query.trim()" class="overflow-hidden border-t border-line">
-                <ul v-if="results.length" id="purchase-results" role="listbox" class="m-0 list-none p-1.5">
-                  <li v-for="(p, i) in results" :key="p.id" role="option" :aria-selected="i === active">
-                    <button
-                      type="button"
-                      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors"
-                      :class="i === active ? 'bg-surface' : 'hover:bg-surface'"
-                      @mouseenter="active = i"
-                      @click="add(p.id)"
-                    >
-                      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-muted"><AppIcon :name="p.codeType === 'qr' ? 'lucide:qr-code' : 'lucide:barcode'" :size="16" /></span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block truncate font-medium text-ink">{{ p.name }}</span>
-                        <span class="mono block truncate text-xs! text-muted">{{ p.code }}</span>
-                      </span>
-                      <span class="flex flex-col items-end gap-0.5 text-xs text-muted">
-                        <strong class="text-sm text-ink tabular-nums">{{ money(p.purchasePrice) }}</strong>
-                        <span class="tabular-nums">{{ $t('products.stock') }}: {{ num(p.stock) }}</span>
-                      </span>
-                    </button>
-                  </li>
-                </ul>
-                <p v-else class="m-0 px-4 py-5 text-center text-muted">{{ $t('sales.noResults', { q: query.trim() }) }}</p>
-              </div>
-            </Transition>
-          </div>
+          <ProductSearch
+            ref="search"
+            price="purchasePrice"
+            show-stock
+            :supplier-id="form.supplierId"
+            :count="(id) => form.items.find((l) => l.productId === id)?.qty ?? 0"
+            @pick="add"
+            @missing="(code) => (error = t('sales.codeNotFound', { code }))"
+          />
 
           <p v-if="error" class="error-box m-0" role="alert">{{ error }}</p>
 

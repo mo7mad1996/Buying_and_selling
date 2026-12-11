@@ -1,6 +1,7 @@
 /** Permission keys, shared by the dashboard (to show/hide) and the server (to enforce). */
 export const ALL_PERMISSIONS = [
   'pharmacy_edit',
+  'app_update',
   'users_manage',
   'products_manage',
   'products_movement',
