@@ -1,14 +1,21 @@
 {
   "name": "sales",
+  "version": "1.0.0",
+  "description": "TRUEEMIT sales, stock and accounts",
+  "author": "TRUEEMIT",
   "type": "module",
   "private": true,
+  "main": "electron/main.cjs",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "kiosk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-kiosk.ps1",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "desktop": "nuxt build && electron .",
+    "desktop:start": "electron .",
+    "desktop:dist": "nuxt build && electron-builder --win"
   },
   "dependencies": {
     "@iconify-json/iconoven": "^1.2.1",
@@ -35,6 +42,60 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4"
+    "@types/node": "^24.19.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.trueemit.sales",
+    "productName": "TRUEEMIT",
+    "copyright": "TRUEEMIT",
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "electron/build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": ".output",
+        "to": "app-server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/build/icon.ico",
+      "executableName": "TRUEEMIT"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TRUEEMIT",
+      "installerIcon": "electron/build/icon.ico",
+      "uninstallerIcon": "electron/build/icon.ico",
+      "installerLanguages": [
+        "ar_SA",
+        "en_US"
+      ],
+      "language": "1025"
+    }
   }
 }

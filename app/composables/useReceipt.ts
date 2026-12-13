@@ -28,7 +28,8 @@ interface PrintDoc {
 /**
  * Receipt and invoice printing on 80 mm, 58 mm or A4 paper. Browsers cannot see which
  * printers are attached, so paper size and "print automatically" are per-device settings.
- * For silent printing (no dialog), run Chrome/Edge with --kiosk-printing (start.bat does this).
+ * For silent printing (no dialog), run Chrome/Edge with --kiosk-printing (start.bat does this),
+ * or use the desktop app (npm run desktop).
  */
 export function useReceipt() {
   const { t, locale } = useI18n()
@@ -179,6 +180,14 @@ ${paper === 'a4' ? a4Html(doc) : thermalHtml(doc, paper)}
   /** Prints through a hidden frame so the page never changes. onDone runs after the dialog closes. */
   async function printDoc(doc: PrintDoc, paper: PaperWidth, onDone?: () => void) {
     logo.value = await printLogo(pharmacy.value?.logo)
+    // Desktop app (electron/): it prints the document itself, straight to the default printer when
+    // automatic printing is on, the same as the --kiosk-printing browser.
+    const desktop = (window as { trueemitDesktop?: { print: (html: string, silent: boolean) => Promise<unknown> } }).trueemitDesktop
+    if (desktop) {
+      await desktop.print(render(doc, paper), autoPrint.value).catch((err) => console.error('[print]', err))
+      onDone?.()
+      return
+    }
     const frame = document.createElement('iframe')
     frame.setAttribute('aria-hidden', 'true')
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none'

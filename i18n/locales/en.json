@@ -594,6 +594,7 @@
     "installingHint": "This can take a few minutes. The page opens again by itself when it is done.",
     "failed": "Update failed: {reason}",
     "source": "This is a source copy, not an installed one, so it cannot be updated from here.",
-    "dev": "Development mode: nothing changed (branch {branch})."
+    "dev": "Development mode: nothing changed (branch {branch}).",
+    "desktop": "The desktop app is updated by installing its new version."
   }
 }

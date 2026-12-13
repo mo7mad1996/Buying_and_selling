@@ -27,6 +27,7 @@ async function update() {
     if (!(err instanceof FetchError)) throw err
     const data = apiErrorData(err)
     if (data.reason === 'source') throw new Error(t('update.source'))
+    if (data.reason === 'desktop') throw new Error(t('update.desktop'))
     throw new Error(t('update.failed', { reason: String(data.reason ?? apiErrorCode(err)) }))
   }
 }

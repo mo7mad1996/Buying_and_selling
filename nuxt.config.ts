@@ -43,8 +43,14 @@ export default defineNuxtConfig({
       title: "TRUEEMIT",
       meta: [
         { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: "#0f5a70" },
       ],
       link: [
+        // TRUEEMIT icon (public/favicon.svg is the source; the PNG/ICO sizes are exported from it).
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico", sizes: "48x48" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         {
           rel: "preconnect",

@@ -23,6 +23,8 @@ export default defineEventHandler(async (event) => {
   const branch = readBranch(root)
   if (import.meta.dev) return { ok: true, dev: true, branch }
 
+  // The desktop app is updated by installing its new version, not in place.
+  if (process.env.TRUEEMIT_DESKTOP === '1') throw apiError('forbidden', 'Desktop app', { reason: 'desktop' })
   // A source checkout (git repository) is never overwritten: that is a developer's copy.
   if (existsSync(join(root, '.git'))) throw apiError('forbidden', 'Not a deployed copy', { reason: 'source' })
 

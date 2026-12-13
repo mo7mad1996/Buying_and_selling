@@ -38,3 +38,7 @@ scripts
 /uploads/
 
 /screenshots
+# Desktop app installers (npm run desktop:dist)
+dist-electron
+# Desktop app state when run from the project (npm run desktop)
+desktop-first-run-done
