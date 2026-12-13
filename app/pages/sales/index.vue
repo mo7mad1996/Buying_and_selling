@@ -31,6 +31,9 @@ const list = computed(() =>
 const sum = computed(() => list.value.reduce((a, s) => a + s.total, 0))
 const customerLabel = (id: string) => (id === WALK_IN_ID ? t('sales.walkIn') : customers.get(id)?.name ?? '-')
 const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.saleId === id).reduce((a, r) => a + r.total, 0)
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q, method, customerFilter, from, to, discounted])
 </script>
 
 <template>
@@ -75,7 +78,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="s in list" :key="s.id">
+          <tr v-for="s in paged.rows.value" :key="s.id">
             <td><NuxtLink :to="`/sales/${s.id}`" class="mono">{{ s.number }}</NuxtLink></td>
             <td>{{ dateTime(s.date) }}</td>
             <td>{{ customerLabel(s.customerId) }}</td>
@@ -97,6 +100,7 @@ const returnedTotal = (id: string) => saleReturns.items.value.filter((r) => r.sa
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
   </div>
 </template>

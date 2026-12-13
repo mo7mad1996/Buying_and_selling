@@ -31,6 +31,9 @@ function remove(inv: PurchaseInvoice) {
 }
 
 const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [supplierFilter, productFilter, typeFilter])
 </script>
 
 <template>
@@ -78,7 +81,7 @@ const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="inv in list" :key="inv.id">
+          <tr v-for="inv in paged.rows.value" :key="inv.id">
             <td><NuxtLink :to="`/purchases/${inv.id}`" class="mono">{{ inv.number }}</NuxtLink></td>
             <td>{{ date(inv.date) }}</td>
             <td><span class="badge" :class="inv.type === 'purchase' ? 'blue' : 'amber'">{{ $t(`purchases.${inv.type}`) }}</span></td>
@@ -98,6 +101,7 @@ const supplierName = (id: string) => suppliers.get(id)?.company ?? '-'
         </tbody>
       </table>
     </div>
+  <ListSentinel :paged="paged" />
 
   </div>
 </template>

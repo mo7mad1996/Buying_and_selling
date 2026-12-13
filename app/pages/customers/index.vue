@@ -54,6 +54,9 @@ function remove(c: Customer) {
   if (customerStats(c.id).count) return alert(t('customers.hasSales'))
   if (confirm(t('common.confirmDelete', { name: c.name }))) customers.remove(c.id)
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q])
 </script>
 
 <template>
@@ -83,7 +86,7 @@ function remove(c: Customer) {
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="c in list" :key="c.id">
+          <tr v-for="c in paged.rows.value" :key="c.id">
             <td>
               <NuxtLink :to="`/customers/${c.id}`"><strong>{{ nameOf(c) }}</strong></NuxtLink>
               <span v-if="c.system" class="badge ms-1">{{ $t('customers.default') }}</span>
@@ -109,6 +112,7 @@ function remove(c: Customer) {
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
     <UiModal v-model="open" :title="editing ? $t('customers.edit') : $t('customers.new')">
       <form id="customer-form" class="form-grid" @submit.prevent="save">

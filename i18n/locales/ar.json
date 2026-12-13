@@ -50,7 +50,9 @@
     "noData": "لا توجد بيانات بعد",
     "notFound": "غير موجود",
     "confirmDelete": "حذف \"{name}\"؟ لا يمكن التراجع عن ذلك",
-    "print": "طباعة"
+    "print": "طباعة",
+    "paging": "عرض {shown} من {total}",
+    "loadMore": "عرض المزيد"
   },
   "nav": {
     "groups": {

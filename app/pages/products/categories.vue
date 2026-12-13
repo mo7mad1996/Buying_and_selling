@@ -54,6 +54,9 @@ function remove(c: Category & { count: number }) {
   const msg = c.count ? t('categories.confirmDeleteMove', { name: c.name, n: c.count }) : t('common.confirmDelete', { name: c.name })
   if (confirm(msg)) deleteCategory(c.id)
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q])
 </script>
 
 <template>
@@ -76,7 +79,7 @@ function remove(c: Category & { count: number }) {
 
     <ul v-reveal.stagger class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
       <li
-        v-for="c in list"
+        v-for="c in paged.rows.value"
         :key="c.id"
         class="group relative flex flex-col gap-4 rounded-2xl border border-line bg-card p-5 transition hover:-translate-y-0.5 hover:border-tool hover:shadow-float"
       >
@@ -109,6 +112,7 @@ function remove(c: Category & { count: number }) {
       </li>
       <li v-if="!list.length" class="card empty-row sm:col-span-2 xl:col-span-3">{{ $t('common.noData') }}</li>
     </ul>
+    <ListSentinel :paged="paged" />
 
     <UiModal v-model="open" :title="editing ? $t('categories.edit') : $t('categories.new')">
       <form id="category-form" class="flex flex-col gap-4" @submit.prevent="save">

@@ -50,7 +50,9 @@
     "noData": "Nothing here yet",
     "notFound": "Not found",
     "confirmDelete": "Delete \"{name}\"? This can't be undone.",
-    "print": "Print"
+    "print": "Print",
+    "paging": "Showing {shown} of {total}",
+    "loadMore": "Load more"
   },
   "nav": {
     "groups": {

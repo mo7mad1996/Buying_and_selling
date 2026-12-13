@@ -72,6 +72,9 @@ function remove(p: Product) {
   if (confirm(t("common.confirmDelete", { name: p.name })))
     products.remove(p.id);
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q, supplierFilter, stockFilter, categoryFilter]);
 </script>
 
 <template>
@@ -158,7 +161,7 @@ function remove(p: Product) {
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="p in list" :key="p.id">
+          <tr v-for="p in paged.rows.value" :key="p.id">
             <td>
               <NuxtLink :to="`/products/${p.id}`"
                 ><strong>{{ p.name }}</strong></NuxtLink
@@ -230,6 +233,7 @@ function remove(p: Product) {
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
     <UiModal
       v-model="open"

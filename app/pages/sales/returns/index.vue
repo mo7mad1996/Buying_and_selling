@@ -94,6 +94,9 @@ async function save() {
   const done = await createSaleReturn({ saleId: saleId.value, items, reason: reason.value })
   if (done) open.value = false
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(saleReturns.items, [])
 </script>
 
 <template>
@@ -115,7 +118,7 @@ async function save() {
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="r in saleReturns.items.value" :key="r.id" class="cursor-pointer" @click="navigateTo(`/sales/returns/${r.id}`)">
+          <tr v-for="r in paged.rows.value" :key="r.id" class="cursor-pointer" @click="navigateTo(`/sales/returns/${r.id}`)">
             <td><NuxtLink :to="`/sales/returns/${r.id}`" class="mono" @click.stop>{{ r.number }}</NuxtLink></td>
             <td>{{ dateTime(r.date) }}</td>
             <td class="mono">#{{ sales.get(r.saleId)?.number ?? '?' }}</td>
@@ -134,6 +137,7 @@ async function save() {
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
     <UiModal v-model="open" :title="$t('returns.new')" width="640px">
       <form id="return-form" class="flex flex-col gap-4" @submit.prevent="save">

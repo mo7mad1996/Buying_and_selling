@@ -175,6 +175,9 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
   document.body.appendChild(frame)
   if (x.status === 'draft') setStatus(x, 'sent')
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q, filter])
 </script>
 
 <template>
@@ -211,7 +214,7 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="x in list" :key="x.id">
+          <tr v-for="x in paged.rows.value" :key="x.id">
             <td class="mono">{{ x.number }}</td>
             <td>{{ date(x.date) }}</td>
             <td>
@@ -253,6 +256,7 @@ ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ''}
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
     <UiModal v-model="open" :title="editing ? $t('quotes.edit', { n: editing.number }) : $t('quotes.new')" width="820px">
       <form id="quote-form" class="form-grid" @submit.prevent="save">

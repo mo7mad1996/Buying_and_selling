@@ -85,6 +85,9 @@ const totals = computed(() => {
 })
 
 const BADGE: Record<Kind, string> = { sale: 'red', saleReturn: 'amber', purchase: 'green', purchaseReturn: 'blue' }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(moves, [productId, from, to])
 </script>
 
 <template>
@@ -139,7 +142,7 @@ const BADGE: Record<Kind, string> = { sale: 'red', saleReturn: 'amber', purchase
             </tr>
           </thead>
           <tbody v-reveal.stagger>
-            <tr v-for="m in moves" :key="m.key">
+            <tr v-for="m in paged.rows.value" :key="m.key">
               <td class="whitespace-nowrap">{{ dateTime(m.date) }}</td>
               <td><span class="badge" :class="BADGE[m.kind]">{{ $t(`movement.${m.kind}`) }}</span></td>
               <td><NuxtLink v-if="m.link" :to="m.link" class="mono">{{ m.number }}</NuxtLink><span v-else class="mono">{{ m.number }}</span></td>
@@ -152,6 +155,7 @@ const BADGE: Record<Kind, string> = { sale: 'red', saleReturn: 'amber', purchase
           </tbody>
         </table>
       </div>
+      <ListSentinel :paged="paged" />
     </template>
   </div>
 </template>

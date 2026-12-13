@@ -133,6 +133,9 @@ async function submitMove() {
 }
 
 watch(viewOpen, (v) => !v && (moveType.value = null))
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const paged = usePaged(list, [q])
 </script>
 
 <template>
@@ -164,7 +167,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
           </tr>
         </thead>
         <tbody v-reveal.stagger>
-          <tr v-for="u in list" :key="u.id">
+          <tr v-for="u in paged.rows.value" :key="u.id">
             <td><strong>{{ u.name }}</strong> <span v-if="u.id === me?.id" class="badge blue">{{ $t('users.you') }}</span></td>
             <td class="mono">{{ u.username }}</td>
             <td><span class="badge tabular-nums" :class="userPerms(u).length === ALL_PERMISSIONS.length ? 'green' : 'blue'">{{ userPerms(u).length }}/{{ ALL_PERMISSIONS.length }}</span></td>
@@ -182,6 +185,7 @@ watch(viewOpen, (v) => !v && (moveType.value = null))
         </tbody>
       </table>
     </div>
+    <ListSentinel :paged="paged" />
 
     <UiModal v-model="open" :title="editing ? $t('users.edit') : $t('users.new')" width="680px">
       <form id="user-form" class="form-grid" @submit.prevent="save">

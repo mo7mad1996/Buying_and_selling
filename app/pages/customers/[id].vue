@@ -65,6 +65,10 @@ async function submitPay() {
   paying.value = false
   tab.value = 'payments'
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const invoicesPaged = usePaged(() => stats.value?.invoices ?? [], [() => route.params.id, tab])
+const paymentsPaged = usePaged(() => stats.value?.payments ?? [], [() => route.params.id, tab])
 </script>
 
 <template>
@@ -156,7 +160,7 @@ async function submitPay() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="s in stats.invoices" :key="s.id">
+            <tr v-for="s in invoicesPaged.rows.value" :key="s.id">
               <td>
                 <NuxtLink v-if="can('sales_view')" :to="`/sales/${s.id}`" class="mono">{{ s.number }}</NuxtLink>
                 <span v-else class="mono">{{ s.number }}</span>
@@ -178,6 +182,7 @@ async function submitPay() {
             <tr v-if="!stats.invoices.length"><td colspan="7" class="empty-row">{{ $t('common.noData') }}</td></tr>
           </tbody>
         </table>
+        <ListSentinel :paged="invoicesPaged" />
       </div>
 
       <div v-else class="table-wrap">
@@ -191,7 +196,7 @@ async function submitPay() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in stats.payments" :key="p.id">
+            <tr v-for="p in paymentsPaged.rows.value" :key="p.id">
               <td>{{ date(p.date) }}</td>
               <td class="tabular-nums text-success"><strong>{{ money(p.amount) }}</strong></td>
               <td>{{ users.get(p.userId)?.name ?? '-' }}</td>
@@ -200,6 +205,7 @@ async function submitPay() {
             <tr v-if="!stats.payments.length"><td colspan="4" class="empty-row">{{ $t('common.noData') }}</td></tr>
           </tbody>
         </table>
+        <ListSentinel :paged="paymentsPaged" />
       </div>
     </template>
   </div>

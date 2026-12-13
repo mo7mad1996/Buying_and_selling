@@ -46,6 +46,11 @@ async function submitPay() {
   paying.value = false
   tab.value = 'payments'
 }
+
+/* Renders a page at a time; ListSentinel loads the next when it scrolls into view. */
+const invoicesPaged = usePaged(() => stats.value?.invoices ?? [], [() => route.params.id, tab])
+const paymentsPaged = usePaged(() => stats.value?.payments ?? [], [() => route.params.id, tab])
+const suppliedPaged = usePaged(supplied, [() => route.params.id, tab])
 </script>
 
 <template>
@@ -124,7 +129,7 @@ async function submitPay() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="inv in stats.invoices" :key="inv.id">
+            <tr v-for="inv in invoicesPaged.rows.value" :key="inv.id">
               <td class="mono">{{ inv.number }}</td>
               <td>{{ date(inv.date) }}</td>
               <td><span class="badge" :class="inv.type === 'purchase' ? 'blue' : 'amber'">{{ $t(`purchases.${inv.type}`) }}</span></td>
@@ -136,6 +141,7 @@ async function submitPay() {
             <tr v-if="!stats.invoices.length"><td colspan="7" class="empty-row">{{ $t('common.noData') }}</td></tr>
           </tbody>
         </table>
+        <ListSentinel :paged="invoicesPaged" />
       </div>
 
       <div v-else-if="tab === 'payments'" class="table-wrap">
@@ -149,7 +155,7 @@ async function submitPay() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in stats.payments" :key="p.id">
+            <tr v-for="p in paymentsPaged.rows.value" :key="p.id">
               <td>{{ date(p.date) }}</td>
               <td class="tabular-nums"><strong>{{ money(p.amount) }}</strong></td>
               <td>{{ users.get(p.userId)?.name ?? '-' }}</td>
@@ -158,13 +164,14 @@ async function submitPay() {
             <tr v-if="!stats.payments.length"><td colspan="4" class="empty-row">{{ $t('common.noData') }}</td></tr>
           </tbody>
         </table>
+        <ListSentinel :paged="paymentsPaged" />
       </div>
 
       <div v-else class="table-wrap">
         <table class="data-table">
           <thead><tr><th>{{ $t('products.name') }}</th><th>{{ $t('products.stock') }}</th><th>{{ $t('products.purchasePrice') }}</th><th>{{ $t('products.salePrice') }}</th></tr></thead>
           <tbody>
-            <tr v-for="p in supplied" :key="p!.id">
+            <tr v-for="p in suppliedPaged.rows.value" :key="p!.id">
               <td><NuxtLink :to="`/products/${p!.id}`">{{ p!.name }}</NuxtLink></td>
               <td class="tabular-nums">{{ num(p!.stock) }}</td>
               <td class="tabular-nums">{{ money(p!.purchasePrice) }}</td>
@@ -173,6 +180,7 @@ async function submitPay() {
             <tr v-if="!supplied.length"><td colspan="4" class="empty-row">{{ $t('common.noData') }}</td></tr>
           </tbody>
         </table>
+        <ListSentinel :paged="suppliedPaged" />
       </div>
     </template>
   </div>
